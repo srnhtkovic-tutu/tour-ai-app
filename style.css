@@ -428,3 +428,65 @@ button{
     height:12px;
 
 }
+
+/* =======================
+   探索中画面
+======================= */
+
+#searchPanel{
+
+    text-align:center;
+
+    padding:40px 20px;
+
+    background:white;
+
+    border-radius:18px;
+
+    margin:20px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+
+}
+
+#searchPanel h2{
+
+    font-size:32px;
+
+    margin-bottom:20px;
+
+}
+
+#searchMessage{
+
+    font-size:22px;
+
+    color:#555;
+
+}
+
+#searchIcon{
+
+    font-size:70px;
+
+    margin-bottom:20px;
+
+    animation:spin 6s linear infinite;
+
+}
+
+@keyframes spin{
+
+    from{
+
+        transform:rotate(0deg);
+
+    }
+
+    to{
+
+        transform:rotate(360deg);
+
+    }
+
+}

@@ -497,6 +497,9 @@ function showGuidePanel(
   text,
   spot
 ){
+  document.getElementById(
+      "searchPanel"
+  ).style.display="none";
 
   document.getElementById(
     "guidePanel"
@@ -537,7 +540,6 @@ document
 
     if (!currentSpot) return;
 
-    // ★ URLは先に作る
     const url =
 `https://www.google.com/maps/dir/?api=1&destination=${currentSpot.lat},${currentSpot.lng}`;
 
@@ -545,14 +547,17 @@ document
 
     guidePaused = true;
 
-    // 案内終了
     guideActive = false;
 
-    // ★ currentSpot はまだ消さない
-    // currentSpot = null;
-    // enterTime = null;
-
+    // ガイド画面を閉じる
     document.getElementById("guidePanel").style.display = "none";
+
+    // 探索画面のメッセージ変更
+    document.getElementById("searchMessage").textContent =
+        "Googleマップで目的地へ向かっています";
+
+    // ナビ画面を表示
+    document.getElementById("resumeScreen").style.display = "block";
 
     window.open(url, "_blank");
 
@@ -589,6 +594,16 @@ function closeGuide(){
   enterTime = null;
 
   spotInfoOpen = true;
+
+document.getElementById(
+    "searchPanel"
+).style.display="block";
+
+document.getElementById(
+    "searchMessage"
+).textContent=
+
+"おすすめスポットを探しています";
 
 }
 
@@ -745,6 +760,29 @@ async function sendQuestion(){
 }
 
 initialize();
+
+document
+.getElementById("resumeBtn")
+.addEventListener("click", function(){
+
+    guidePaused = false;
+
+    guideActive = false;
+
+    currentSpot = null;
+
+    enterTime = null;
+
+    // ナビ画面を閉じる
+    document.getElementById("resumeScreen").style.display = "none";
+
+    // 探索画面へ戻る
+    document.getElementById("searchPanel").style.display = "block";
+
+    document.getElementById("searchMessage").textContent =
+        "おすすめスポットを探しています";
+
+});
 
 // =========================
 // ユーザータイプ選択

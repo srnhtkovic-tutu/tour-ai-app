@@ -1052,7 +1052,7 @@ document
 
         panel.style.display="none";
 
-        this.textContent="⚙ 開発メニュー";
+        this.textContent="⚙";
 
     }
     else{

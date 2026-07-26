@@ -1041,3 +1041,26 @@ window.scrollTo({
 
 });
 
+document
+.getElementById("toggleDebugBtn")
+.addEventListener("click",function(){
+
+    const panel =
+        document.getElementById("debugPanel");
+
+    if(panel.style.display==="block"){
+
+        panel.style.display="none";
+
+        this.textContent="⚙ 開発メニュー";
+
+    }
+    else{
+
+        panel.style.display="block";
+
+        this.textContent="❌ 閉じる";
+
+    }
+
+});

@@ -490,3 +490,9 @@ button{
     }
 
 }
+
+#debugPanel{
+
+    display:none;
+
+}

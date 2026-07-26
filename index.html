@@ -76,55 +76,63 @@
 
 <h1>まちあるきAIガイド Ver1.0.1</h1>
 
-<div class="panel">
+<button id="toggleDebugBtn">
 
-    <h3>案内開始距離</h3>
+⚙ 開発メニュー
 
-    <input
-        type="range"
-        id="distanceSlider"
-        min="10"
-        max="30000"
-        step="10"
-        value="10000"
-    >
+</button>
 
-    <p>
+<div id="debugPanel">
+  <div class="panel">
 
-        現在：
+      <h3>案内開始距離</h3>
 
-        <span id="distanceValue">
+      <input
+          type="range"
+          id="distanceSlider"
+          min="10"
+          max="30000"
+          step="10"
+          value="10000"
+      >
 
-            30000
+      <p>
 
-        </span>
+          現在：
 
-        m
+          <span id="distanceValue">
 
-    </p>
+              30000
 
-</div>
+          </span>
 
-<div class="panel">
+          m
 
-    <p id="status">
+      </p>
 
-        待機中
+  </div>
 
-    </p>
+  <div class="panel">
 
-    <p id="nearestSpot">
+      <p id="status">
 
-        最寄りスポット：なし
+          待機中
 
-    </p>
+      </p>
 
-    <p id="stayTime">
+      <p id="nearestSpot">
 
-        滞在時間：0秒
+          最寄りスポット：なし
 
-    </p>
+      </p>
 
+      <p id="stayTime">
+
+          滞在時間：0秒
+
+      </p>
+
+  </div>
 </div>
 
 <div id="searchPanel">

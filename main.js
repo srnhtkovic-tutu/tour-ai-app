@@ -627,21 +627,50 @@ async function generateGuide(spot){
 
             body:JSON.stringify({
 
-                spot:{
+spot:{
 
-                    name:spot.name,
+    name:spot.name,
 
-                    catchCopy:spot.catchCopy,
+    catchCopy:
+        spot.catchCopy,
 
-                    topReason:spot.topReason,
+    topReason:
+        spot.topReason,
 
-                    ownerExperience:spot.ownerExperience,
+    highlightPoints:
+        spot.highlightPoints,
 
-                    highlightPoints:
-                        spot.highlightPoints
+    ownerExperience:
+        spot.ownerExperience,
 
-                }
+    recommendFood:
+        spot.recommendFood,
 
+    recommendHistory:
+        spot.recommendHistory,
+
+    recommendRelax:
+        spot.recommendRelax,
+
+    recommendActivity:
+        spot.recommendActivity,
+
+    latestTopics:
+        spot.latestTopics,
+
+    officialUrl:
+        spot.officialUrl,
+
+    bestSeason:
+        spot.bestSeason,
+
+    tags:
+        spot.tags,
+
+    userType:
+        selectedUserType
+
+}
             })
 
         }
@@ -739,7 +768,9 @@ async function sendQuestion(){
 
       spot:currentSpot,
 
-      history:chatHistory
+      history:chatHistory,
+
+      userType: userType
 
       })
 

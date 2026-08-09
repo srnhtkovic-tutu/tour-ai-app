@@ -777,6 +777,14 @@ spot:{
 
 async function startUsageLog() {
 
+const { data: authData } =
+    await supabaseClient.auth.getSession();
+
+console.log(
+    "Supabase session:",
+    authData.session
+);
+
     usageStartedAt = new Date();
 
     usageGuideCount = 0;

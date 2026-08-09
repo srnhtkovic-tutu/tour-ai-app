@@ -67,6 +67,8 @@ const GUIDE_COOLDOWN =
 // 状態管理
 // =========================
 
+let language = "ja";
+
 // 現在対象スポット
 let currentSpot = null;
 
@@ -704,28 +706,120 @@ async function initialize() {
 
 async function createGuide(spot) {
 
+  // =====================================
+  // ① まず現在のguide-aiで日本語案内を作る
+  // =====================================
+
   const response = await fetch(
     "https://fugibstqzkmzplqrpovn.supabase.co/functions/v1/guide-ai",
     {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json"
       },
+
       body: JSON.stringify({
         spot: spot,
-
         userType: userType
       })
     }
   );
 
+
   if (!response.ok) {
+
     throw new Error("AI呼び出し失敗");
+
   }
+
 
   const data = await response.json();
 
-  return data.guide;
+
+  let guideText = data.guide;
+
+
+  // =====================================
+  // ② 日本語なら、そのまま返す
+  // =====================================
+
+  if (language === "ja") {
+
+    return guideText;
+
+  }
+
+
+  // =====================================
+  // ③ 英語ならtranslate-aiへ送る
+  // =====================================
+
+  if (language === "en") {
+
+    console.log("英語翻訳を開始します");
+
+
+    const translateResponse = await fetch(
+
+      "https://fugibstqzkmzplqrpovn.supabase.co/functions/v1/translate-ai",
+
+      {
+
+        method: "POST",
+
+        headers: {
+
+          "Content-Type":
+            "application/json"
+
+        },
+
+        body: JSON.stringify({
+
+          text: guideText
+
+        })
+
+      }
+
+    );
+
+
+    if (!translateResponse.ok) {
+
+      console.error(
+        "英語翻訳に失敗しました"
+      );
+
+      // 翻訳できなかった場合は
+      // 日本語案内をそのまま返す
+      return guideText;
+
+    }
+
+
+    const translateData =
+      await translateResponse.json();
+
+
+    console.log(
+      "英訳結果:",
+      translateData.text
+    );
+
+
+    return translateData.text;
+
+  }
+
+
+  // =====================================
+  // ④ 想定外の場合
+  // =====================================
+
+  return guideText;
+
 }
 
 const notificationAudio =
@@ -1093,5 +1187,46 @@ document
         this.textContent="❌ 閉じる";
 
     }
+
+});
+
+// ===============================
+// 言語選択
+// ===============================
+
+document
+.getElementById("japaneseBtn")
+.addEventListener("click", function () {
+
+    language = "ja";
+
+    document
+        .getElementById("japaneseBtn")
+        .classList.add("selected");
+
+    document
+        .getElementById("englishBtn")
+        .classList.remove("selected");
+
+    console.log("言語：日本語");
+
+});
+
+
+document
+.getElementById("englishBtn")
+.addEventListener("click", function () {
+
+    language = "en";
+
+    document
+        .getElementById("englishBtn")
+        .classList.add("selected");
+
+    document
+        .getElementById("japaneseBtn")
+        .classList.remove("selected");
+
+    console.log("言語：English");
 
 });

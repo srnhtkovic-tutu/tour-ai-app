@@ -104,6 +104,15 @@ let chatHistory = [];
 let userType = "歴史・文化探訪";
 
 // =========================
+// 利用ログ
+// =========================
+
+let usageLogId = null;
+let usageStartedAt = null;
+let usageGuideCount = 0;
+let usageGoCount = 0;
+
+// =========================
 // スライダー
 // =========================
 
@@ -169,20 +178,76 @@ function startWatch() {
 
 function success(position) {
 
-  const lat =
-    position.coords.latitude;
+    const lat =
+        position.coords.latitude;
 
-  const lng =
-    position.coords.longitude;
+    const lng =
+        position.coords.longitude;
 
-  setStatus(
-    `現在地: ${lat.toFixed(5)}, ${lng.toFixed(5)}`
-  );
+    setStatus(
+        `現在地: ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+    );
 
-  processNearestSpot(lat, lng);
+    // 最初に取得したGPSを開始地点として記録
+    if (
+        usageLogId !== null &&
+        usageStartedAt !== null
+    ) {
+
+        setUsageStartLocation(lat, lng);
+
+    }
+
+    processNearestSpot(lat, lng);
 
 }
 
+// =========================
+// 利用開始地点を記録
+// =========================
+
+let usageStartLocationRecorded = false;
+
+async function setUsageStartLocation(
+    lat,
+    lng
+) {
+
+    if (usageStartLocationRecorded) {
+        return;
+    }
+
+    usageStartLocationRecorded = true;
+
+    const { error } = await supabaseClient
+        .from("usage_log")
+        .update({
+
+            start_lat: lat,
+            start_lng: lng
+
+        })
+        .eq("id", usageLogId);
+
+    if (error) {
+
+        console.error(
+            "開始地点記録エラー:",
+            error
+        );
+
+        usageStartLocationRecorded = false;
+
+        return;
+    }
+
+    console.log(
+        "開始地点を記録:",
+        lat,
+        lng
+    );
+
+}
 
 // =========================
 // 最寄りスポット処理
@@ -349,7 +414,16 @@ let currentGuideText = "";
 async function startGuide(spot){
 
     guideActive = true;
+
     currentSpot = spot;
+
+    // =========================
+    // 案内スポット数をカウント
+    // =========================
+
+    usageGuideCount++;
+
+    await updateUsageLog();
 
     let guideText = "";
 
@@ -373,6 +447,7 @@ async function startGuide(spot){
     playNotification();
 
 }
+
 // =========================
 // 距離計算
 // =========================
@@ -542,8 +617,16 @@ document
 
     if (!currentSpot) return;
 
+    // =========================
+    // 「行ってみる」カウント
+    // =========================
+
+    usageGoCount++;
+
+    updateUsageLog();
+
     const url =
-`https://www.google.com/maps/dir/?api=1&destination=${currentSpot.lat},${currentSpot.lng}`;
+        `https://www.google.com/maps/dir/?api=1&destination=${currentSpot.lat},${currentSpot.lng}`;
 
     visitedSpots.add(currentSpot.id);
 
@@ -551,15 +634,18 @@ document
 
     guideActive = false;
 
-    // ガイド画面を閉じる
-    document.getElementById("guidePanel").style.display = "none";
+    document
+        .getElementById("guidePanel")
+        .style.display = "none";
 
-    // 探索画面のメッセージ変更
-    document.getElementById("searchMessage").textContent =
+    document
+        .getElementById("searchMessage")
+        .textContent =
         "Googleマップで目的地へ向かっています";
 
-    // ナビ画面を表示
-    document.getElementById("resumeScreen").style.display = "block";
+    document
+        .getElementById("resumeScreen")
+        .style.display = "block";
 
     window.open(url, "_blank");
 
@@ -682,6 +768,180 @@ spot:{
     const data = await response.json();
 
     return data.guide;
+
+}
+
+// =========================
+// 利用ログ開始
+// =========================
+
+async function startUsageLog() {
+
+    usageStartedAt = new Date();
+
+    usageGuideCount = 0;
+    usageGoCount = 0;
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("usage_log")
+            .insert({
+
+                started_at: usageStartedAt.toISOString(),
+
+                language: language,
+
+                user_type: userType,
+
+                start_lat: null,
+
+                start_lng: null,
+
+                go_count: 0,
+
+                duration_seconds: 0,
+
+                guide_count: 0
+
+            })
+            .select("id")
+            .single();
+
+        if (error) {
+
+            console.error(
+                "usage_log開始記録エラー:",
+                error
+            );
+
+            return;
+
+        }
+
+        usageLogId = data.id;
+
+        console.log(
+            "usage_log開始:",
+            usageLogId
+        );
+
+    } catch (e) {
+
+        console.error(
+            "usage_log開始処理エラー:",
+            e
+        );
+
+    }
+
+}
+
+// =========================
+// 利用ログ更新
+// =========================
+
+async function updateUsageLog() {
+
+    if (usageLogId === null) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("usage_log")
+        .update({
+
+            go_count: usageGoCount,
+
+            guide_count: usageGuideCount
+
+        })
+        .eq("id", usageLogId);
+
+    if (error) {
+
+        console.error(
+            "usage_log更新エラー:",
+            error
+        );
+
+        return;
+    }
+
+    console.log(
+        "usage_log更新:",
+        {
+            guide_count:
+                usageGuideCount,
+
+            go_count:
+                usageGoCount
+        }
+    );
+
+}
+
+// =========================
+// 利用ログ終了
+// =========================
+
+async function endUsageLog() {
+
+    if (
+        usageLogId === null ||
+        usageStartedAt === null
+    ) {
+        return;
+    }
+
+    const endedAt = new Date();
+
+    const durationSeconds =
+        Math.floor(
+            (endedAt - usageStartedAt) / 1000
+        );
+
+    const { error } = await supabaseClient
+        .from("usage_log")
+        .update({
+
+            ended_at:
+                endedAt.toISOString(),
+
+            duration_seconds:
+                durationSeconds,
+
+            go_count:
+                usageGoCount,
+
+            guide_count:
+                usageGuideCount
+
+        })
+        .eq("id", usageLogId);
+
+    if (error) {
+
+        console.error(
+            "usage_log終了記録エラー:",
+            error
+        );
+
+        return;
+    }
+
+    console.log(
+        "利用ログ終了:",
+        {
+            id: usageLogId,
+            duration_seconds:
+                durationSeconds,
+            guide_count:
+                usageGuideCount,
+            go_count:
+                usageGoCount
+        }
+    );
 
 }
 
@@ -1026,6 +1286,12 @@ document
 
         console.log("開始ボタンが押されました");
 
+        // =========================
+        // 利用ログ開始
+        // =========================
+
+        await startUsageLog();
+
         const audio =
             new Audio("notification.mp3");
 
@@ -1033,25 +1299,30 @@ document
 
             await audio.play();
 
-            console.log("通知音の再生成功");
+            console.log(
+                "通知音の再生成功"
+            );
 
             setTimeout(() => {
 
-              audio.pause();
+                audio.pause();
 
-              audio.currentTime = 0;
+                audio.currentTime = 0;
 
             },2000);
 
         }catch(e){
 
-            console.error("通知音エラー", e);
+            console.error(
+                "通知音エラー",
+                e
+            );
 
         }
 
         document
         .getElementById("startPanel")
-        .style.display = "none";
+        .style.display="none";
 
         startWatch();
 
@@ -1230,3 +1501,12 @@ document
     console.log("言語：English");
 
 });
+
+window.addEventListener(
+    "pagehide",
+    function () {
+
+        endUsageLog();
+
+    }
+);

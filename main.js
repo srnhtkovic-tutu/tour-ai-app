@@ -784,6 +784,10 @@ console.log(
     "Supabase session:",
     authData.session
 );
+console.log(
+    "SUPABASE KEY:",
+    SUPABASE_KEY.substring(0, 20)
+);
 
     usageStartedAt = new Date();
 

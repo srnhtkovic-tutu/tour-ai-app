@@ -90,6 +90,8 @@ let guideActive = false;
 // GoogleMap案内中
 let guidePaused = false;
 
+let watchId = null;
+
 // スポット情報表示状態
 let spotInfoOpen = true;
 
@@ -153,11 +155,10 @@ function startWatch() {
 
   }
 
-  navigator.geolocation.watchPosition(
-
-    success,
-
-    error,
+watchId =
+    navigator.geolocation.watchPosition(
+        success,
+        error,
 
     {
       enableHighAccuracy: true,
@@ -414,16 +415,7 @@ let currentGuideText = "";
 async function startGuide(spot){
 
     guideActive = true;
-
     currentSpot = spot;
-
-    // =========================
-    // 案内スポット数をカウント
-    // =========================
-
-    usageGuideCount++;
-
-    await updateUsageLog();
 
     let guideText = "";
 
@@ -444,8 +436,12 @@ async function startGuide(spot){
 
     showGuidePanel(guideText, spot);
 
-    playNotification();
+    // =========================
+    // 案内回数を記録
+    // =========================
+    await incrementGuideCount();
 
+    playNotification();
 }
 
 // =========================
@@ -847,6 +843,140 @@ console.log(
 
     }
 
+}
+
+// =========================
+// 利用終了ログ
+// =========================
+async function endUsageLog() {
+
+    // 利用ログが開始されていない場合
+    if (!usageLogId || !usageStartedAt) {
+
+        console.log(
+            "終了ログ：usageLogIdがありません"
+        );
+
+        return;
+    }
+
+    // 終了時刻
+    const endedAt = new Date();
+
+    // 利用時間を秒で計算
+    const durationSeconds =
+        Math.floor(
+            (endedAt - usageStartedAt) / 1000
+        );
+
+    console.log(
+        "利用終了:",
+        endedAt.toISOString()
+    );
+
+    console.log(
+        "利用時間:",
+        durationSeconds,
+        "秒"
+    );
+
+    try {
+
+        const { error } =
+            await supabaseClient
+                .from("usage_logs")
+                .update({
+
+                    ended_at:
+                        endedAt.toISOString(),
+
+                    duration_seconds:
+                        durationSeconds
+
+                })
+                .eq(
+                    "id",
+                    usageLogId
+                );
+
+        if (error) {
+
+            console.error(
+                "usage_logs終了記録エラー:",
+                error
+            );
+
+            return;
+        }
+
+        console.log(
+            "usage_logs終了記録成功"
+        );
+
+        console.log(
+            "終了時刻:",
+            endedAt.toISOString()
+        );
+
+        console.log(
+            "利用時間:",
+            durationSeconds,
+            "秒"
+        );
+
+        // 現在の利用ログを終了
+        usageLogId = null;
+        usageStartedAt = null;
+
+    } catch (e) {
+
+        console.error(
+            "usage_logs終了処理エラー:",
+            e
+        );
+
+    }
+}
+
+// =========================
+// guide_count 更新
+// =========================
+async function incrementGuideCount() {
+
+    // 利用ログがまだ作られていなければ何もしない
+    if (!usageLogId) {
+        console.log("usageLogIdがありません");
+        return;
+    }
+
+    usageGuideCount++;
+
+    console.log(
+        "guide_count更新:",
+        usageGuideCount
+    );
+
+    const { error } = await supabaseClient
+        .from("usage_logs")
+        .update({
+            guide_count: usageGuideCount
+        })
+        .eq("id", usageLogId);
+
+    if (error) {
+
+        console.error(
+            "guide_count更新エラー:",
+            error
+        );
+
+        return;
+    }
+
+    console.log(
+        "guide_count保存成功:",
+        usageGuideCount
+    );
 }
 
 // =========================
@@ -1519,6 +1649,47 @@ window.addEventListener(
     function () {
 
         endUsageLog();
+
+    }
+);
+
+// =========================
+// 探索終了ボタン
+// =========================
+document
+.getElementById("endUsageBtn")
+.addEventListener(
+    "click",
+    async function () {
+
+        console.log(
+            "探索終了ボタンが押されました"
+        );
+
+        // 利用ログを終了
+        await endUsageLog();
+
+        // GPS監視を停止
+        if (watchId !== null) {
+
+            navigator.geolocation.clearWatch(
+                watchId
+            );
+
+            watchId = null;
+
+        }
+
+        // 探索停止
+        guidePaused = true;
+        guideActive = false;
+
+        currentSpot = null;
+        enterTime = null;
+
+        console.log(
+            "探索を終了しました"
+        );
 
     }
 );

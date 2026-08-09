@@ -85,6 +85,55 @@ body{
 
 }
 
+/* ===========================
+   言語選択
+=========================== */
+
+#languageSelect{
+
+    width:100%;
+    max-width:520px;
+
+    text-align:center;
+
+}
+
+#languageSelect p{
+
+    font-size:22px;
+
+    margin:0 0 10px 0;
+
+}
+
+.languageBtn{
+
+    width:48%;
+
+    padding:18px 10px;
+
+    margin:0 1%;
+
+    font-size:24px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#eeeeee;
+
+    color:#333;
+
+}
+
+.languageBtn.selected{
+
+    background:#4caf50;
+
+    color:white;
+
+}
+
 #startGuideBtn{
 
     width:100%;

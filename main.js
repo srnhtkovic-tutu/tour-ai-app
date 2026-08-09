@@ -939,6 +939,74 @@ async function endUsageLog() {
 }
 
 // =========================
+// 探索終了処理
+// =========================
+async function finishExploration() {
+
+    console.log(
+        "探索終了処理を開始"
+    );
+
+    // =========================
+    // 利用ログを終了
+    // =========================
+    await endUsageLog();
+
+    // =========================
+    // GPS監視を停止
+    // =========================
+    if (watchId !== null) {
+
+        navigator.geolocation.clearWatch(
+            watchId
+        );
+
+        watchId = null;
+
+        console.log(
+            "GPS監視を停止しました"
+        );
+    }
+
+    // =========================
+    // 探索状態をリセット
+    // =========================
+    guidePaused = true;
+
+    guideActive = false;
+
+    currentSpot = null;
+
+    enterTime = null;
+
+    // =========================
+    // 画面を閉じる
+    // =========================
+    document
+        .getElementById("guidePanel")
+        .style.display = "none";
+
+    document
+        .getElementById("resumeScreen")
+        .style.display = "none";
+
+    document
+        .getElementById("searchPanel")
+        .style.display = "none";
+
+    // =========================
+    // 開始画面を表示
+    // =========================
+    document
+        .getElementById("startPanel")
+        .style.display = "block";
+
+    console.log(
+        "探索を終了しました"
+    );
+}
+
+// =========================
 // guide_count 更新
 // =========================
 async function incrementGuideCount() {
@@ -1656,6 +1724,9 @@ window.addEventListener(
 // =========================
 // 探索終了ボタン
 // =========================
+// =========================
+// 探索中 → 探索終了
+// =========================
 document
 .getElementById("endUsageBtn")
 .addEventListener(
@@ -1666,30 +1737,25 @@ document
             "探索終了ボタンが押されました"
         );
 
-        // 利用ログを終了
-        await endUsageLog();
+        await finishExploration();
 
-        // GPS監視を停止
-        if (watchId !== null) {
+    }
+);
 
-            navigator.geolocation.clearWatch(
-                watchId
-            );
-
-            watchId = null;
-
-        }
-
-        // 探索停止
-        guidePaused = true;
-        guideActive = false;
-
-        currentSpot = null;
-        enterTime = null;
+// =========================
+// 案内中 → 探索終了
+// =========================
+document
+.getElementById("endUsageBtnGuide")
+.addEventListener(
+    "click",
+    async function () {
 
         console.log(
-            "探索を終了しました"
+            "案内中の探索終了ボタンが押されました"
         );
+
+        await finishExploration();
 
     }
 );

@@ -96,6 +96,21 @@ let watchId = null;
 let spotInfoOpen = true;
 
 // =========================
+// 利用ログ・自動終了管理
+// =========================
+
+// 最後にユーザーが操作した時刻
+let lastActivityAt = null;
+
+// 無操作で終了する時間
+// 15分 = 15 × 60 × 1000ミリ秒
+const INACTIVITY_LIMIT =
+    2 * 60 * 1000;
+
+// 自動終了チェック用タイマー
+let inactivityTimer = null;
+
+// =========================
 // AIチャット履歴
 // =========================
 let chatHistory = [];
@@ -613,6 +628,7 @@ document
 
     if (!currentSpot) return;
 
+    updateLastActivity();
     // =========================
     // 「行ってみる」カウント
     // =========================
@@ -651,16 +667,18 @@ document
 document
 .getElementById("ignoreBtn")
 .addEventListener(
-  "click",
-  function(){
+    "click",
+    function(){
 
-    ignoredSpots.add(
-      currentSpot.id
-    );
+        // ユーザー操作を記録
+        updateLastActivity();
 
-    closeGuide();
+        ignoredSpots.add(
+            currentSpot.id
+        );
 
-  }
+        closeGuide();
+    }
 );
 
 
@@ -939,6 +957,120 @@ async function endUsageLog() {
 }
 
 // =========================
+// 最終操作時刻を更新
+// =========================
+function updateLastActivity() {
+
+    // 利用ログが開始されていなければ何もしない
+    if (!usageLogId) {
+        return;
+    }
+
+    lastActivityAt = Date.now();
+
+    console.log(
+        "最終操作時刻を更新:",
+        new Date(lastActivityAt).toLocaleTimeString()
+    );
+}
+
+// =========================
+// 無操作時間チェック
+// =========================
+async function checkInactivity() {
+
+    // 利用ログがなければ終了
+    if (!usageLogId) {
+        return;
+    }
+
+    // 最終操作時刻がなければ終了
+    if (!lastActivityAt) {
+        return;
+    }
+
+    // Googleマップ移動中は終了しない
+    if (guidePaused) {
+
+        console.log(
+            "Googleマップ移動中のため自動終了チェックを停止"
+        );
+
+        return;
+    }
+
+    const now = Date.now();
+
+    const inactiveTime =
+        now - lastActivityAt;
+
+    console.log(
+        "無操作時間:",
+        Math.floor(inactiveTime / 1000),
+        "秒"
+    );
+
+    // 15分以上操作がなければ終了
+    if (
+        inactiveTime >=
+        INACTIVITY_LIMIT
+    ) {
+
+        console.log(
+            "無操作時間超過。利用を自動終了します。"
+        );
+
+        await finishExploration();
+    }
+}
+
+// =========================
+// 自動終了監視開始
+// =========================
+function startInactivityMonitor() {
+
+    // 既にタイマーがあれば停止
+    if (inactivityTimer) {
+
+        clearInterval(
+            inactivityTimer
+        );
+    }
+
+    // 30秒ごとにチェック
+    inactivityTimer =
+        setInterval(
+            checkInactivity,
+            30 * 1000
+        );
+
+    console.log(
+        "自動終了監視を開始しました"
+    );
+}
+
+// =========================
+// 自動終了監視停止
+// =========================
+function stopInactivityMonitor() {
+
+    if (inactivityTimer) {
+
+        clearInterval(
+            inactivityTimer
+        );
+
+        inactivityTimer = null;
+    }
+
+    lastActivityAt = null;
+
+    console.log(
+        "自動終了監視を停止しました"
+    );
+}
+
+// =========================
 // 探索終了処理
 // =========================
 async function finishExploration() {
@@ -947,14 +1079,13 @@ async function finishExploration() {
         "探索終了処理を開始"
     );
 
-    // =========================
+    // 自動終了監視を停止
+    stopInactivityMonitor();
+
     // 利用ログを終了
-    // =========================
     await endUsageLog();
 
-    // =========================
     // GPS監視を停止
-    // =========================
     if (watchId !== null) {
 
         navigator.geolocation.clearWatch(
@@ -968,9 +1099,7 @@ async function finishExploration() {
         );
     }
 
-    // =========================
     // 探索状態をリセット
-    // =========================
     guidePaused = true;
 
     guideActive = false;
@@ -979,9 +1108,7 @@ async function finishExploration() {
 
     enterTime = null;
 
-    // =========================
     // 画面を閉じる
-    // =========================
     document
         .getElementById("guidePanel")
         .style.display = "none";
@@ -994,9 +1121,7 @@ async function finishExploration() {
         .getElementById("searchPanel")
         .style.display = "none";
 
-    // =========================
-    // 開始画面を表示
-    // =========================
+    // 開始画面へ
     document
         .getElementById("startPanel")
         .style.display = "block";
@@ -1005,6 +1130,7 @@ async function finishExploration() {
         "探索を終了しました"
     );
 }
+
 
 // =========================
 // guide_count 更新
@@ -1406,6 +1532,8 @@ document
             userType =
                 this.dataset.type;
 
+            updateLastActivity();
+
             console.log(userType);
 
         }
@@ -1414,31 +1542,18 @@ document
 
 });
 
-document
-.getElementById("startGuideBtn")
-.addEventListener(
-
-    "click",
-
-    function(){
-
-        document
-        .getElementById("startPanel")
-        .style.display="none";
-
-        startWatch();
-
-    }
-
-);
 
 window.addEventListener("focus", function () {
 
-    console.log("アプリへ戻りました");
+    console.log(
+        "アプリへ戻りました"
+    );
 
     if (!guidePaused) return;
 
-    console.log("探索を自動再開");
+    console.log(
+        "探索を自動再開"
+    );
 
     guidePaused = false;
 
@@ -1448,7 +1563,11 @@ window.addEventListener("focus", function () {
 
     enterTime = null;
 
+    // アプリ復帰をユーザー操作として記録
+    updateLastActivity();
+
 });
+
 
 document
 .getElementById("toggleSpotBtn")
@@ -1489,18 +1608,22 @@ document
 document
 .getElementById("startGuideBtn")
 .addEventListener(
-
     "click",
 
     async function(){
 
-        console.log("開始ボタンが押されました");
+        console.log(
+            "開始ボタンが押されました"
+        );
 
-        // =========================
         // 利用ログ開始
-        // =========================
-
         await startUsageLog();
+
+        // 最初の操作時刻
+        updateLastActivity();
+
+        // 自動終了監視開始
+        startInactivityMonitor();
 
         const audio =
             new Audio("notification.mp3");
@@ -1531,13 +1654,12 @@ document
         }
 
         document
-        .getElementById("startPanel")
-        .style.display="none";
+            .getElementById("startPanel")
+            .style.display = "none";
 
         startWatch();
 
     }
-
 );
 
 document
@@ -1559,6 +1681,8 @@ async function(){
         return;
 
     }
+
+    updateLastActivity();
 
     chatHistory.push({
 
@@ -1681,6 +1805,8 @@ document
 
     language = "ja";
 
+    updateLastActivity();
+
     document
         .getElementById("japaneseBtn")
         .classList.add("selected");
@@ -1699,6 +1825,8 @@ document
 .addEventListener("click", function () {
 
     language = "en";
+
+    updateLastActivity();
 
     document
         .getElementById("englishBtn")

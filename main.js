@@ -220,7 +220,7 @@ async function setUsageStartLocation(
     usageStartLocationRecorded = true;
 
     const { error } = await supabaseClient
-        .from("usage_log")
+        .from("usage_logs")
         .update({
 
             start_lat: lat,
@@ -785,7 +785,7 @@ async function startUsageLog() {
     try {
 
         const { data, error } = await supabaseClient
-            .from("usage_log")
+            .from("usage_logs")
             .insert({
 
                 started_at: usageStartedAt.toISOString(),
@@ -811,7 +811,7 @@ async function startUsageLog() {
         if (error) {
 
             console.error(
-                "usage_log開始記録エラー:",
+                "usage_logs開始記録エラー:",
                 error
             );
 
@@ -822,14 +822,14 @@ async function startUsageLog() {
         usageLogId = data.id;
 
         console.log(
-            "usage_log開始:",
+            "usage_logs開始:",
             usageLogId
         );
 
     } catch (e) {
 
         console.error(
-            "usage_log開始処理エラー:",
+            "usage_logs開始処理エラー:",
             e
         );
 
@@ -848,7 +848,7 @@ async function updateUsageLog() {
     }
 
     const { error } = await supabaseClient
-        .from("usage_log")
+        .from("usage_logs")
         .update({
 
             go_count: usageGoCount,
@@ -861,7 +861,7 @@ async function updateUsageLog() {
     if (error) {
 
         console.error(
-            "usage_log更新エラー:",
+            "usage_logs更新エラー:",
             error
         );
 
@@ -869,7 +869,7 @@ async function updateUsageLog() {
     }
 
     console.log(
-        "usage_log更新:",
+        "usage_logs更新:",
         {
             guide_count:
                 usageGuideCount,
@@ -902,7 +902,7 @@ async function endUsageLog() {
         );
 
     const { error } = await supabaseClient
-        .from("usage_log")
+        .from("usage_logs")
         .update({
 
             ended_at:
@@ -923,7 +923,7 @@ async function endUsageLog() {
     if (error) {
 
         console.error(
-            "usage_log終了記録エラー:",
+            "usage_logs終了記録エラー:",
             error
         );
 

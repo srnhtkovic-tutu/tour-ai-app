@@ -1494,6 +1494,8 @@ document
 
     enterTime = null;
 
+    updateLastActivity();
+    
     // ナビ画面を閉じる
     document.getElementById("resumeScreen").style.display = "none";
 
@@ -1545,29 +1547,23 @@ document
 
 window.addEventListener("focus", function () {
 
+    console.log("アプリへ戻りました");
+
+    // Googleマップから戻ってきても
+    // 自動では探索を再開しない
+    if (!guidePaused) {
+        return;
+    }
+
     console.log(
-        "アプリへ戻りました"
+        "Googleマップから復帰しました。"
     );
 
-    if (!guidePaused) return;
-
     console.log(
-        "探索を自動再開"
+        "「探索を再開」が押されるまで待機します。"
     );
-
-    guidePaused = false;
-
-    guideActive = false;
-
-    currentSpot = null;
-
-    enterTime = null;
-
-    // アプリ復帰をユーザー操作として記録
-    updateLastActivity();
 
 });
-
 
 document
 .getElementById("toggleSpotBtn")

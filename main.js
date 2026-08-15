@@ -50,7 +50,7 @@ return data.map(spot => ({
 // =========================
 
 // 案内開始距離
-let triggerDistance = 30000;
+let triggerDistance = 30;
 
 // 離脱判定距離
 const LEAVE_DISTANCE = 100;

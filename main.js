@@ -105,7 +105,7 @@ let lastActivityAt = null;
 // 無操作で終了する時間
 // 15分 = 15 × 60 × 1000ミリ秒
 const INACTIVITY_LIMIT =
-    2 * 60 * 1000;
+    15 * 60 * 1000;
 
 // 自動終了チェック用タイマー
 let inactivityTimer = null;
@@ -1124,7 +1124,7 @@ async function finishExploration() {
     // 開始画面へ
     document
         .getElementById("startPanel")
-        .style.display = "block";
+        .style.display = "";
 
     console.log(
         "探索を終了しました"
@@ -1611,6 +1611,15 @@ document
         console.log(
             "開始ボタンが押されました"
         );
+
+        // =========================
+        // 新しい探索を開始
+        // =========================
+
+        guidePaused = false;
+        guideActive = false;
+        currentSpot = null;
+        enterTime = null;
 
         // 利用ログ開始
         await startUsageLog();

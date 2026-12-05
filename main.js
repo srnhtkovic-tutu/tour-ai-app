@@ -49,11 +49,15 @@ return data.map(spot => ({
 // 設定値
 // =========================
 
-// 案内開始距離
-let triggerDistance = 30;
-
-// 離脱判定距離
-const LEAVE_DISTANCE = 100;
+// 移動スタイル別の接近・離脱判定距離
+const TRAVEL_MODES = {
+  walk: { triggerDistance: 300, leaveDistance: 350 },
+  bicycle: { triggerDistance: 1000, leaveDistance: 1200 },
+  drive: { triggerDistance: 5000, leaveDistance: 5500 }
+};
+let selectedTravelMode = "walk";
+let triggerDistance = TRAVEL_MODES.walk.triggerDistance;
+let leaveDistance = TRAVEL_MODES.walk.leaveDistance;
 
 // 滞在必要時間
 const STAY_TIME = 1 * 1000;
@@ -118,6 +122,22 @@ let chatHistory = [];
 // =========================
 // ユーザータイプ
 // =========================
+// 移動スタイル選択
+document.querySelectorAll(".modeBtn").forEach(btn => {
+    btn.addEventListener("click", function () {
+        document.querySelectorAll(".modeBtn").forEach(b => b.classList.remove("selected"));
+        this.classList.add("selected");
+        selectedTravelMode = this.dataset.mode;
+        triggerDistance = TRAVEL_MODES[selectedTravelMode].triggerDistance;
+        leaveDistance = TRAVEL_MODES[selectedTravelMode].leaveDistance;
+        slider.value = triggerDistance;
+        distanceValue.textContent = triggerDistance;
+        currentSpot = null;
+        enterTime = null;
+        console.log("移動スタイル:", selectedTravelMode, "接近:", triggerDistance, "離脱:", leaveDistance);
+    });
+});
+
 let userType = "歴史・文化探訪";
 
 // =========================
@@ -147,11 +167,11 @@ slider.addEventListener(
   "input",
   function () {
 
-    triggerDistance =
-      Number(slider.value);
-
-    distanceValue.textContent =
-      triggerDistance;
+    triggerDistance = Number(slider.value);
+    const leaveBuffer = TRAVEL_MODES[selectedTravelMode].leaveDistance -
+        TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    leaveDistance = triggerDistance + leaveBuffer;
+    distanceValue.textContent = triggerDistance;
 
   }
 );
@@ -397,7 +417,7 @@ if (guideActive) {
     if (
       currentSpot &&
       minDistance >
-      LEAVE_DISTANCE
+      leaveDistance
     ) {
 
       console.log(

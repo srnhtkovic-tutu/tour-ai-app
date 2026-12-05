@@ -606,6 +606,7 @@ button{
 }
 
 .movementBtn{
+    width:auto;
     flex:1;
     min-width:0;
     padding:14px 4px;

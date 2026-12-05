@@ -583,3 +583,50 @@ button{
     box-shadow:0 4px 10px rgba(0,0,0,.2);
 
 }
+
+/* ===========================
+   移動スタイル選択
+=========================== */
+
+#movementSelect{
+    width:100%;
+    max-width:520px;
+    text-align:center;
+}
+
+#movementSelect p{
+    font-size:22px;
+    margin:0 0 10px 0;
+}
+
+.movementButtons{
+    display:flex;
+    gap:8px;
+    width:100%;
+}
+
+.movementBtn{
+    width:auto;
+    flex:1;
+    min-width:0;
+    padding:14px 4px;
+    margin:0;
+    font-size:19px;
+    line-height:1.5;
+    border:none;
+    border-radius:12px;
+    background:#eeeeee;
+    color:#333;
+}
+
+.movementBtn.selected{
+    background:#4caf50;
+    color:white;
+}
+
+@media(max-width:700px){
+    .movementBtn{
+        font-size:16px;
+        padding:12px 2px;
+    }
+}

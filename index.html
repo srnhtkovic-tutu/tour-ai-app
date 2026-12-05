@@ -71,6 +71,23 @@
 
 </div>
 
+    <!-- 移動スタイル選択 -->
+    <div id="movementSelect">
+        <p>移動スタイルを選んでください</p>
+
+        <div class="movementButtons">
+            <button type="button" class="movementBtn selected" data-mode="walk">
+                🚶 まちあるき<br>300m
+            </button>
+            <button type="button" class="movementBtn" data-mode="cycle">
+                🚴 ポタリング<br>1,000m
+            </button>
+            <button type="button" class="movementBtn" data-mode="drive">
+                🚗 ドライブ<br>5,000m
+            </button>
+        </div>
+    </div>
+
     <button class="typeBtn" data-type="グルメ">
         🍴 グルメ
     </button>
@@ -115,20 +132,16 @@
           type="range"
           id="distanceSlider"
           min="30"
-          max="500"
+          max="5000"
           step="10"
-          value="30"
+          value="300"
       >
 
       <p>
 
           現在：
 
-          <span id="distanceValue">
-
-              30
-
-          </span>
+          <span id="distanceValue">300</span>
 
           m
 

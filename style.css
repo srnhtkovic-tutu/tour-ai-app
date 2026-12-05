@@ -636,7 +636,7 @@ button{
 
 #languageSelect p,
 #travelModeSelect p,
-#travelPurposePrompt {
+#startPanel #travelPurposePrompt {
     font-family: inherit;
     font-size: 20px;
     font-weight: bold;

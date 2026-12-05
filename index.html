@@ -71,6 +71,13 @@
 
 </div>
 
+    <div id="travelModeSelect">
+        <p>移動スタイルを選んでください</p>
+        <button type="button" class="modeBtn selected" data-mode="walk">🚶 まちあるき（300m）</button>
+        <button type="button" class="modeBtn" data-mode="bicycle">🚴 ポタリング（1,000m）</button>
+        <button type="button" class="modeBtn" data-mode="drive">🚗 ドライブ（5,000m）</button>
+    </div>
+
     <button class="typeBtn" data-type="グルメ">
         🍴 グルメ
     </button>
@@ -115,7 +122,7 @@
           type="range"
           id="distanceSlider"
           min="30"
-          max="500"
+          max="5000"
           step="10"
           value="30"
       >

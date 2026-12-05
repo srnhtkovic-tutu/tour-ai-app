@@ -86,7 +86,32 @@ body{
 }
 
 /* ===========================
-   言語選択
+   /* 移動スタイル選択 */
+#travelModeSelect{
+    width:100%;
+    max-width:520px;
+    text-align:center;
+}
+#travelModeSelect p{
+    font-size:24px;
+    margin:0 0 8px 0;
+}
+.modeBtn{
+    width:100%;
+    padding:14px 18px;
+    margin-top:8px;
+    font-size:24px;
+    border:none;
+    border-radius:14px;
+    background:#eeeeee;
+    color:#333;
+}
+.modeBtn.selected{
+    background:#2b5d34;
+    color:white;
+}
+
+言語選択
 =========================== */
 
 #languageSelect{

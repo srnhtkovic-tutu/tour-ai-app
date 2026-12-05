@@ -643,8 +643,9 @@ button{
     line-height: 1.7;
 }
 
-#travelPurposePrompt {
+#startPanel #travelPurposePrompt {
     margin-top: 24px;
+    margin-bottom: -8px;
 }
 
 

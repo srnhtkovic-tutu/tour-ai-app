@@ -646,3 +646,13 @@ button{
 #travelPurposePrompt {
     margin-top: 24px;
 }
+
+
+/* ===========================
+   起動画面の選択肢フォントサイズを統一
+=========================== */
+
+.typeBtn,
+.modeBtn {
+    font-size: 24px;
+}

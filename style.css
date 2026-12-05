@@ -23,6 +23,7 @@ body{
 #startPanel{
 
     position:fixed;
+    overflow-y:auto;
     inset:0;
 
     background:white;

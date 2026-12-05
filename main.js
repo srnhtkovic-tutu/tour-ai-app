@@ -49,11 +49,17 @@ return data.map(spot => ({
 // 設定値
 // =========================
 
-// 案内開始距離
-let triggerDistance = 30;
+// 移動スタイルごとの接近・離脱判定距離
+const movementModes = {
+  walk: { name: "まちあるき", triggerDistance: 300, leaveDistance: 350 },
+  cycle: { name: "ポタリング", triggerDistance: 1000, leaveDistance: 1200 },
+  drive: { name: "ドライブ", triggerDistance: 5000, leaveDistance: 5500 }
+};
 
-// 離脱判定距離
-const LEAVE_DISTANCE = 100;
+// 初期設定は「まちあるき」
+let selectedMovementMode = "walk";
+let triggerDistance = movementModes[selectedMovementMode].triggerDistance;
+let leaveDistance = movementModes[selectedMovementMode].leaveDistance;
 
 // 滞在必要時間
 const STAY_TIME = 1 * 1000;
@@ -149,6 +155,12 @@ slider.addEventListener(
 
     triggerDistance =
       Number(slider.value);
+
+    // デバッグ用スライダーでも、選択中スタイルの離脱幅を維持
+    const leaveMargin =
+      movementModes[selectedMovementMode].leaveDistance -
+      movementModes[selectedMovementMode].triggerDistance;
+    leaveDistance = triggerDistance + leaveMargin;
 
     distanceValue.textContent =
       triggerDistance;
@@ -397,7 +409,7 @@ if (guideActive) {
     if (
       currentSpot &&
       minDistance >
-      LEAVE_DISTANCE
+      leaveDistance
     ) {
 
       console.log(
@@ -1505,6 +1517,44 @@ document
     document.getElementById("searchMessage").textContent =
         "おすすめスポットを探しています";
 
+});
+
+// =========================
+// 移動スタイル選択
+// =========================
+
+document
+.querySelectorAll(".movementBtn")
+.forEach(btn => {
+    btn.addEventListener("click", function () {
+        document
+            .querySelectorAll(".movementBtn")
+            .forEach(b => b.classList.remove("selected"));
+
+        this.classList.add("selected");
+        selectedMovementMode = this.dataset.mode;
+
+        triggerDistance =
+            movementModes[selectedMovementMode].triggerDistance;
+        leaveDistance =
+            movementModes[selectedMovementMode].leaveDistance;
+
+        // 非表示のデバッグスライダーにも選択値を反映
+        slider.value = triggerDistance;
+        distanceValue.textContent = triggerDistance;
+
+        updateLastActivity();
+
+        console.log(
+            "移動スタイル:",
+            movementModes[selectedMovementMode].name,
+            "接近:",
+            triggerDistance,
+            "m / 離脱:",
+            leaveDistance,
+            "m"
+        );
+    });
 });
 
 // =========================

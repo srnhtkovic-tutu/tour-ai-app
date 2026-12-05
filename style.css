@@ -623,3 +623,37 @@ button{
     box-shadow:0 4px 10px rgba(0,0,0,.2);
 
 }
+
+
+/* ===========================
+   起動画面の案内文を統一
+=========================== */
+
+#languageSelect,
+#travelModeSelect {
+    margin-top: 24px;
+}
+
+#languageSelect p,
+#travelModeSelect p,
+#startPanel #travelPurposePrompt {
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.7;
+}
+
+#startPanel #travelPurposePrompt {
+    margin-top: 24px;
+    margin-bottom: -8px;
+}
+
+
+/* ===========================
+   起動画面の選択肢フォントサイズを統一
+=========================== */
+
+.typeBtn,
+.modeBtn {
+    font-size: 24px;
+}

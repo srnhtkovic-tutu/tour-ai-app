@@ -147,7 +147,7 @@ document.querySelectorAll(".modeBtn").forEach(btn => {
     });
 });
 
-let userType = "歴史・文化探訪";
+let userType = "グルメ";
 
 // =========================
 // 利用ログ
@@ -1662,6 +1662,13 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
         const popup = document.createElement("div");
         popup.textContent = spot.name;
         marker.bindPopup(popup);
+        marker.bindTooltip(spot.name, {
+            permanent: true,
+            direction: "top",
+            offset: [0, -18],
+            opacity: 0.95,
+            className: "spot-name-tooltip"
+        });
         marker.on("click", () => openSpotGuide(spot, "spotMapScreen"));
     });
 
@@ -1853,6 +1860,10 @@ document
     }
 
 );
+
+document
+.getElementById("endExplorationBtn")
+.addEventListener("click", finishExploration);
 
 document
 .getElementById("startGuideBtn")

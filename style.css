@@ -657,3 +657,80 @@ button{
 .modeBtn {
     font-size: 24px;
 }
+
+
+/* スポットマップ・あとで行く */
+.menuFeatureBtn {
+    width: 100%;
+    max-width: 520px;
+    padding: 20px;
+    font-size: 26px;
+    border: 2px solid #2b5d34;
+    border-radius: 14px;
+    background: #f4f8f2;
+    color: #2b5d34;
+}
+.featureScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f3f2ed;
+}
+.featureScreen h2 {
+    margin: 8px 0 12px;
+    color: #2b5d34;
+    font-size: 30px;
+    text-align: center;
+}
+#spotMapStatus {
+    margin: 8px 0;
+    font-size: 16px;
+    text-align: center;
+}
+#spotMap {
+    width: 100%;
+    height: calc(100vh - 210px);
+    min-height: 340px;
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #ddd;
+    z-index: 1;
+}
+#saveSpotBtn {
+    margin: 12px 0;
+    background: #fff4d6;
+    color: #795600;
+    border: 2px solid #d9ad39;
+}
+#saveSpotBtn.saved {
+    background: #fff0c2;
+    color: #795600;
+    border-color: #c18b00;
+}
+.savedSpotRow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.savedSpotOpenBtn {
+    margin: 0;
+    padding: 14px;
+    background: #edf5ec;
+    color: #2b5d34;
+    font-size: 21px;
+    text-align: left;
+}
+.savedSpotRemoveBtn {
+    margin: 0;
+    padding: 10px;
+    background: #eeeeee;
+    color: #555;
+    font-size: 16px;
+}

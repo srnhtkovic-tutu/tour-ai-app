@@ -1884,6 +1884,16 @@ document
         guideActive = false;
         currentSpot = null;
         enterTime = null;
+        usageStartLocationRecorded = false;
+
+        // 前回の探索終了時に非表示にした画面を初期化
+        document.getElementById("startPanel").style.display = "none";
+        document.getElementById("searchPanel").style.display = "block";
+        document.getElementById("guidePanel").style.display = "none";
+        document.getElementById("resumeScreen").style.display = "none";
+        document.getElementById("spotMapScreen").style.display = "none";
+        document.getElementById("savedSpotsScreen").style.display = "none";
+        document.getElementById("searchMessage").textContent = "おすすめスポットを探しています";
 
         // 利用ログ開始
         await startUsageLog();

@@ -732,3 +732,35 @@ button{
     color: #555;
     font-size: 16px;
 }
+
+
+/* 探索画面からメニューへ戻る */
+#endExplorationBtn {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 28px auto 4px;
+    padding: 16px 20px;
+    border: 2px solid #2b5d34;
+    border-radius: 12px;
+    background: #f4f8f2;
+    color: #2b5d34;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* マップ上の施設名ラベル */
+.spot-name-tooltip {
+    padding: 3px 7px;
+    border: 1px solid #55734f;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #263b25;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.spot-name-tooltip::before {
+    border-top-color: #55734f;
+}

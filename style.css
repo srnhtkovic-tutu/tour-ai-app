@@ -749,6 +749,7 @@ button{
     font-weight: bold;
 }
 
+/* マップ上の施設名ラベル */
 /* マップ画面のメニュー戻るボタン */
 .mapMenuBackBtn {
     display: block;
@@ -763,8 +764,6 @@ button{
     font-size: 20px;
     font-weight: bold;
 }
-
-/* マップ上の施設名ラベル */
 .spot-name-tooltip {
     padding: 5px 9px;
     border: 1px solid #55734f;

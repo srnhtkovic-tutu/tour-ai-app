@@ -31,8 +31,8 @@ return data.map(spot => ({
 
   id: spot.id,
   name: spot.name,
-  lat: Number(spot.lat),
-  lng: Number(spot.lng),
+  lat: spot.lat == null ? NaN : Number(spot.lat),
+  lng: spot.lng == null ? NaN : Number(spot.lng),
   imageUrl: spot.image_url,
   guideData: spot.guide_data,
 
@@ -88,6 +88,15 @@ const ignoredSpots = new Set();
 // 訪問済みスポット
 const visitedSpots = new Set();
 
+// 明示的に保存したスポット（この端末・ブラウザ内）
+const SAVED_SPOTS_KEY = "tabitsuzuki_saved_spot_ids_v1";
+let savedSpotIds = new Set();
+let guideReturnScreen = "searchPanel";
+let navigationReturnScreen = "searchPanel";
+let spotMap = null;
+let spotMapMarkers = null;
+let currentLocationMarker = null;
+
 // 案内中フラグ
 let guideActive = false;
 
@@ -138,7 +147,7 @@ document.querySelectorAll(".modeBtn").forEach(btn => {
     });
 });
 
-let userType = "歴史・文化探訪";
+let userType = "グルメ";
 
 // =========================
 // 利用ログ
@@ -449,6 +458,7 @@ let currentGuideText = "";
 
 async function startGuide(spot){
 
+    guideReturnScreen = "searchPanel";
     guideActive = true;
     currentSpot = spot;
 
@@ -639,6 +649,7 @@ document
 .textContent =
     `📍 ${spot.name} ▲`;
 
+  updateSaveButton();
 }
 
 
@@ -649,6 +660,7 @@ document
     if (!currentSpot) return;
 
     updateLastActivity();
+    navigationReturnScreen = guideReturnScreen;
     // =========================
     // 「行ってみる」カウント
     // =========================
@@ -693,9 +705,10 @@ document
         // ユーザー操作を記録
         updateLastActivity();
 
-        ignoredSpots.add(
-            currentSpot.id
-        );
+        // 自動案内から「ほかをみる」を選んだ場合だけ、次回以降の自動案内対象から除外
+        if (guideReturnScreen === "searchPanel") {
+            ignoredSpots.add(currentSpot.id);
+        }
 
         closeGuide();
     }
@@ -704,29 +717,27 @@ document
 
 function closeGuide(){
 
-  document.getElementById(
-    "guidePanel"
-  ).style.display =
-    "none";
-
+  document.getElementById("guidePanel").style.display = "none";
   guideActive = false;
-
   currentSpot = null;
-
   enterTime = null;
-
   spotInfoOpen = true;
 
-document.getElementById(
-    "searchPanel"
-).style.display="block";
+  document.getElementById("spotMapScreen").style.display = "none";
+  document.getElementById("savedSpotsScreen").style.display = "none";
 
-document.getElementById(
-    "searchMessage"
-).textContent=
-
-"おすすめスポットを探しています";
-
+  if (guideReturnScreen === "spotMapScreen") {
+    document.getElementById("spotMapScreen").style.display = "block";
+    if (spotMap) setTimeout(() => spotMap.invalidateSize(), 100);
+  } else if (guideReturnScreen === "savedSpotsScreen") {
+    document.getElementById("savedSpotsScreen").style.display = "block";
+    renderSavedSpots();
+  } else if (guideReturnScreen === "startPanel") {
+    document.getElementById("startPanel").style.display = "flex";
+  } else {
+    document.getElementById("searchPanel").style.display = "block";
+    document.getElementById("searchMessage").textContent = "おすすめスポットを探しています";
+  }
 }
 
 // =========================
@@ -1303,6 +1314,7 @@ async function endUsageLog() {
 
 async function initialize() {
 
+  loadSavedSpotIds();
   setStatus("スポット読込中...");
 
   spots = await loadSpots();
@@ -1317,6 +1329,13 @@ async function initialize() {
   }
 
   setStatus(`${spots.length}件読み込み完了`);
+
+  if (document.getElementById("savedSpotsScreen").style.display === "block") {
+    renderSavedSpots();
+  }
+  if (document.getElementById("spotMapScreen").style.display === "block") {
+    showSpotMap();
+  }
 
 }
 
@@ -1500,6 +1519,225 @@ async function sendQuestion(){
 
 }
 
+// =========================
+// あとで行く（端末内に保存）
+// =========================
+function loadSavedSpotIds() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_SPOTS_KEY) || "[]");
+        savedSpotIds = new Set(Array.isArray(saved) ? saved.map(String) : []);
+    } catch (e) {
+        console.error("保存済みスポットの読み込みに失敗:", e);
+        savedSpotIds = new Set();
+    }
+}
+
+function persistSavedSpotIds() {
+    try {
+        localStorage.setItem(SAVED_SPOTS_KEY, JSON.stringify([...savedSpotIds]));
+        return true;
+    } catch (e) {
+        console.error("保存済みスポットの保存に失敗:", e);
+        alert("保存できませんでした。ブラウザの保存領域をご確認ください。");
+        return false;
+    }
+}
+
+function updateSaveButton() {
+    const button = document.getElementById("saveSpotBtn");
+    if (!button || !currentSpot) return;
+    const saved = savedSpotIds.has(String(currentSpot.id));
+    button.textContent = saved ? "★ あとで行く済み（解除）" : "☆ あとで行く";
+    button.classList.toggle("saved", saved);
+}
+
+function toggleSavedSpot() {
+    if (!currentSpot) return;
+    updateLastActivity();
+    const id = String(currentSpot.id);
+    const wasSaved = savedSpotIds.has(id);
+    if (wasSaved) savedSpotIds.delete(id);
+    else savedSpotIds.add(id);
+
+    if (!persistSavedSpotIds()) {
+        if (wasSaved) savedSpotIds.add(id);
+        else savedSpotIds.delete(id);
+        updateSaveButton();
+        return;
+    }
+    updateSaveButton();
+    if (document.getElementById("savedSpotsScreen").style.display === "block") {
+        renderSavedSpots();
+    }
+}
+
+function renderSavedSpots() {
+    const list = document.getElementById("savedSpotList");
+    list.replaceChildren();
+    const saved = spots.filter(spot => savedSpotIds.has(String(spot.id)));
+
+    if (saved.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "まだ保存したスポットはありません。案内画面の「あとで行く」から保存できます。";
+        list.appendChild(empty);
+        return;
+    }
+
+    saved.forEach(spot => {
+        const row = document.createElement("div");
+        row.className = "savedSpotRow";
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "savedSpotOpenBtn";
+        openButton.textContent = "📍 " + spot.name + "　案内を見る";
+        openButton.addEventListener("click", () => openSpotGuide(spot, "savedSpotsScreen"));
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "savedSpotRemoveBtn";
+        removeButton.textContent = "保存を解除";
+        removeButton.addEventListener("click", () => {
+            savedSpotIds.delete(String(spot.id));
+            if (persistSavedSpotIds()) renderSavedSpots();
+        });
+
+        row.append(openButton, removeButton);
+        list.appendChild(row);
+    });
+}
+
+function showSavedSpots() {
+    document.getElementById("startPanel").style.display = "none";
+    document.getElementById("spotMapScreen").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "block";
+    renderSavedSpots();
+}
+
+// =========================
+// スポットマップ
+// =========================
+function hasValidCoordinates(spot) {
+    return Number.isFinite(spot.lat) && Number.isFinite(spot.lng) &&
+        spot.lat >= -90 && spot.lat <= 90 &&
+        spot.lng >= -180 && spot.lng <= 180;
+}
+
+function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
+    const status = document.getElementById("spotMapStatus");
+    if (!window.L) {
+        status.textContent = "地図を読み込めませんでした。通信状態をご確認ください。";
+        return;
+    }
+
+    if (!spotMap) {
+        spotMap = L.map("spotMap");
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(spotMap);
+        spotMapMarkers = L.layerGroup().addTo(spotMap);
+    }
+
+    spotMap.setView([centerLat, centerLng], 14);
+    spotMap.invalidateSize();
+    spotMapMarkers.clearLayers();
+
+    if (currentLocationMarker) {
+        spotMap.removeLayer(currentLocationMarker);
+        currentLocationMarker = null;
+    }
+
+    if (hasCurrentLocation) {
+        currentLocationMarker = L.circleMarker([centerLat, centerLng], {
+            radius: 9, color: "#ffffff", weight: 3,
+            fillColor: "#1976d2", fillOpacity: 1
+        }).addTo(spotMap);
+        currentLocationMarker.bindTooltip("現在地");
+    }
+
+    const validSpots = spots.filter(hasValidCoordinates);
+    validSpots.forEach(spot => {
+        const marker = L.marker([spot.lat, spot.lng]).addTo(spotMapMarkers);
+        const popup = document.createElement("div");
+        popup.textContent = spot.name;
+        marker.bindPopup(popup);
+        marker.bindTooltip(spot.name, {
+            permanent: true,
+            direction: "top",
+            offset: [0, -18],
+            opacity: 0.95,
+            className: "spot-name-tooltip"
+        });
+        marker.on("click", () => openSpotGuide(spot, "spotMapScreen"));
+    });
+
+    status.textContent = hasCurrentLocation
+        ? `現在地を中心に表示中（スポット ${validSpots.length}件）`
+        : `現在地を取得できないため、スポットを中心に表示しています（${validSpots.length}件）`;
+}
+
+function showSpotMap() {
+    document.getElementById("startPanel").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("spotMapScreen").style.display = "block";
+    document.getElementById("spotMapStatus").textContent = "現在地を取得しています...";
+
+    if (!navigator.geolocation) {
+        const fallback = spots.find(hasValidCoordinates);
+        if (fallback) renderSpotMap(fallback.lat, fallback.lng, false);
+        else document.getElementById("spotMapStatus").textContent = "位置情報に対応していません。";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position => renderSpotMap(position.coords.latitude, position.coords.longitude, true),
+        error => {
+            console.warn("現在地を取得できません:", error);
+            const fallback = spots.find(hasValidCoordinates);
+            if (fallback) renderSpotMap(fallback.lat, fallback.lng, false);
+            else document.getElementById("spotMapStatus").textContent =
+                "現在地を取得できません。位置情報の利用を許可してください。";
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+}
+
+// マップ・保存一覧から既存の案内画面を開く
+async function openSpotGuide(spot, returnScreen) {
+    guideReturnScreen = returnScreen;
+    currentSpot = spot;
+    guideActive = true;
+    chatHistory = [];
+    document.getElementById("chatHistory").replaceChildren();
+    document.getElementById("startPanel").style.display = "none";
+    document.getElementById("spotMapScreen").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "none";
+
+    let guideText = "";
+    try {
+        guideText = await createGuide(spot);
+    } catch (e) {
+        console.error("スポット案内の生成に失敗:", e);
+        guideText = "通信状態が不安定です。もう一度お試しください。";
+    }
+    currentGuideText = guideText;
+    showGuidePanel(guideText, spot);
+}
+
+document.getElementById("openSpotMapBtn").addEventListener("click", showSpotMap);
+document.getElementById("refreshMapLocationBtn").addEventListener("click", showSpotMap);
+document.getElementById("closeSpotMapBtn").addEventListener("click", () => {
+    document.getElementById("spotMapScreen").style.display = "none";
+    document.getElementById("startPanel").style.display = "flex";
+});
+document.getElementById("openSavedSpotsBtn").addEventListener("click", showSavedSpots);
+document.getElementById("closeSavedSpotsBtn").addEventListener("click", () => {
+    document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("startPanel").style.display = "flex";
+});
+document.getElementById("saveSpotBtn").addEventListener("click", toggleSavedSpot);
+
 initialize();
 
 document
@@ -1507,24 +1745,26 @@ document
 .addEventListener("click", function(){
 
     guidePaused = false;
-
     guideActive = false;
-
     currentSpot = null;
-
     enterTime = null;
-
     updateLastActivity();
-    
-    // ナビ画面を閉じる
+
     document.getElementById("resumeScreen").style.display = "none";
+    document.getElementById("searchPanel").style.display = "none";
+    document.getElementById("spotMapScreen").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "none";
 
-    // 探索画面へ戻る
-    document.getElementById("searchPanel").style.display = "block";
-
-    document.getElementById("searchMessage").textContent =
-        "おすすめスポットを探しています";
-
+    if (navigationReturnScreen === "spotMapScreen") {
+        document.getElementById("spotMapScreen").style.display = "block";
+        if (spotMap) setTimeout(() => spotMap.invalidateSize(), 100);
+    } else if (navigationReturnScreen === "savedSpotsScreen") {
+        document.getElementById("savedSpotsScreen").style.display = "block";
+        renderSavedSpots();
+    } else {
+        document.getElementById("searchPanel").style.display = "block";
+        document.getElementById("searchMessage").textContent = "おすすめスポットを探しています";
+    }
 });
 
 // =========================
@@ -1622,6 +1862,10 @@ document
 );
 
 document
+.getElementById("endExplorationBtn")
+.addEventListener("click", finishExploration);
+
+document
 .getElementById("startGuideBtn")
 .addEventListener(
     "click",
@@ -1640,6 +1884,16 @@ document
         guideActive = false;
         currentSpot = null;
         enterTime = null;
+        usageStartLocationRecorded = false;
+
+        // 前回の探索終了時に非表示にした画面を初期化
+        document.getElementById("startPanel").style.display = "none";
+        document.getElementById("searchPanel").style.display = "block";
+        document.getElementById("guidePanel").style.display = "none";
+        document.getElementById("resumeScreen").style.display = "none";
+        document.getElementById("spotMapScreen").style.display = "none";
+        document.getElementById("savedSpotsScreen").style.display = "none";
+        document.getElementById("searchMessage").textContent = "おすすめスポットを探しています";
 
         // 利用ログ開始
         await startUsageLog();

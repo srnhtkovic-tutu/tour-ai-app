@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>まちあるきAIガイド</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 
   <style>
     #map {
@@ -95,6 +96,9 @@
         ▶ ガイド開始
 
     </button>
+
+    <button id="openSpotMapBtn" class="menuFeatureBtn">🗺 スポットマップ</button>
+    <button id="openSavedSpotsBtn" class="menuFeatureBtn">★ あとで行く</button>
 
 </div>
 
@@ -192,6 +196,8 @@
 
         <p id="guideMessage"></p>
 
+        <button id="saveSpotBtn" type="button">☆ あとで行く</button>
+
         <button id="goBtn">
 
             🧭 行ってみる
@@ -281,7 +287,24 @@
 
 </div>
 
+<!-- スポットマップ -->
+<div id="spotMapScreen" class="featureScreen" style="display:none;">
+    <h2>🗺 スポットマップ</h2>
+    <p id="spotMapStatus">現在地を取得しています...</p>
+    <div id="spotMap"></div>
+    <button id="refreshMapLocationBtn" type="button">📍 現在地を再取得</button>
+    <button id="closeSpotMapBtn" type="button">メニューへ戻る</button>
+</div>
 
+<!-- あとで行く一覧 -->
+<div id="savedSpotsScreen" class="featureScreen" style="display:none;">
+    <h2>★ あとで行く</h2>
+    <p>保存したスポット</p>
+    <div id="savedSpotList"></div>
+    <button id="closeSavedSpotsBtn" type="button">メニューへ戻る</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script src="main.js"></script>
 

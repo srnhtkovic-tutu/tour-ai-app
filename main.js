@@ -31,8 +31,8 @@ return data.map(spot => ({
 
   id: spot.id,
   name: spot.name,
-  lat: Number(spot.lat),
-  lng: Number(spot.lng),
+  lat: spot.lat == null ? NaN : Number(spot.lat),
+  lng: spot.lng == null ? NaN : Number(spot.lng),
   imageUrl: spot.image_url,
   guideData: spot.guide_data,
 
@@ -705,9 +705,10 @@ document
         // ユーザー操作を記録
         updateLastActivity();
 
-        ignoredSpots.add(
-            currentSpot.id
-        );
+        // 自動案内から「ほかをみる」を選んだ場合だけ、次回以降の自動案内対象から除外
+        if (guideReturnScreen === "searchPanel") {
+            ignoredSpots.add(currentSpot.id);
+        }
 
         closeGuide();
     }
@@ -1328,6 +1329,13 @@ async function initialize() {
   }
 
   setStatus(`${spots.length}件読み込み完了`);
+
+  if (document.getElementById("savedSpotsScreen").style.display === "block") {
+    renderSavedSpots();
+  }
+  if (document.getElementById("spotMapScreen").style.display === "block") {
+    showSpotMap();
+  }
 
 }
 

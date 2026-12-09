@@ -49,22 +49,28 @@ return data.map(spot => ({
 // 設定値
 // =========================
 
-// 移動スタイル別の接近・離脱判定距離
+// 案内方式と距離設定
+// moving: 歩きながら近くを案内（約100m）
+// explore: 周辺探索（徒歩300m／自転車1km）
+// drive: 従来のドライブ案内を維持
 const TRAVEL_MODES = {
   walk: { triggerDistance: 300, leaveDistance: 350 },
   bicycle: { triggerDistance: 1000, leaveDistance: 1200 },
   drive: { triggerDistance: 5000, leaveDistance: 5500 }
 };
+const MOVING_GUIDE_DISTANCE = 100;
+const MOVING_LEAVE_DISTANCE = 130;
+let guideMode = "moving";
 let selectedTravelMode = "walk";
-let triggerDistance = TRAVEL_MODES.walk.triggerDistance;
-let leaveDistance = TRAVEL_MODES.walk.leaveDistance;
+let exploreTravelMode = "walk";
+let triggerDistance = MOVING_GUIDE_DISTANCE;
+let leaveDistance = MOVING_LEAVE_DISTANCE;
 
-// 滞在必要時間
+// GPSの揺れを抑える短い滞在確認
 const STAY_TIME = 1 * 1000;
 
-// 案内クールタイム
-const GUIDE_COOLDOWN =
-  5 * 60 * 1000;
+// ドライブモードだけ従来のクールタイムを維持
+const GUIDE_COOLDOWN = 5 * 60 * 1000;
 
 
 // =========================
@@ -79,14 +85,17 @@ let currentSpot = null;
 // 接近開始時間
 let enterTime = null;
 
-// 最後に案内した時刻
+// ドライブモードのスポット別クールタイム
 const lastGuideTime = {};
 
-// 興味なしスポット
+// 利用者が「ほかをみる」を選んだスポット
 const ignoredSpots = new Set();
 
-// 訪問済みスポット
+// ドライブモードで「行ってみる」を選んだスポット
 const visitedSpots = new Set();
+
+// 歩きながら案内で、同一セッション中に一度紹介したスポット
+const shownSpots = new Set();
 
 // 明示的に保存したスポット（この端末・ブラウザ内）
 const SAVED_SPOTS_KEY = "tabitsuzuki_saved_spot_ids_v1";
@@ -131,19 +140,53 @@ let chatHistory = [];
 // =========================
 // ユーザータイプ
 // =========================
-// 移動スタイル選択
-document.querySelectorAll(".modeBtn").forEach(btn => {
+function applyGuideMode() {
+    const exploreTravelSelect = document.getElementById("exploreTravelModeSelect");
+
+    if (guideMode === "moving") {
+        selectedTravelMode = "walk";
+        triggerDistance = MOVING_GUIDE_DISTANCE;
+        leaveDistance = MOVING_LEAVE_DISTANCE;
+        exploreTravelSelect.style.display = "none";
+        document.getElementById("startGuideBtn").textContent = "▶ ガイド開始";
+    } else if (guideMode === "explore") {
+        selectedTravelMode = exploreTravelMode;
+        const settings = TRAVEL_MODES[selectedTravelMode];
+        triggerDistance = settings.triggerDistance;
+        leaveDistance = settings.leaveDistance;
+        exploreTravelSelect.style.display = "block";
+        document.getElementById("startGuideBtn").textContent = "🗺 周辺の寄り道先を探す";
+    } else {
+        selectedTravelMode = "drive";
+        triggerDistance = TRAVEL_MODES.drive.triggerDistance;
+        leaveDistance = TRAVEL_MODES.drive.leaveDistance;
+        exploreTravelSelect.style.display = "none";
+        document.getElementById("startGuideBtn").textContent = "▶ ドライブガイド開始";
+    }
+
+    slider.value = triggerDistance;
+    distanceValue.textContent = triggerDistance;
+    currentSpot = null;
+    enterTime = null;
+    console.log("案内方式:", guideMode, "移動:", selectedTravelMode, "距離:", triggerDistance);
+}
+
+document.querySelectorAll(".guideModeBtn").forEach(btn => {
     btn.addEventListener("click", function () {
-        document.querySelectorAll(".modeBtn").forEach(b => b.classList.remove("selected"));
+        document.querySelectorAll(".guideModeBtn").forEach(b => b.classList.remove("selected"));
         this.classList.add("selected");
-        selectedTravelMode = this.dataset.mode;
-        triggerDistance = TRAVEL_MODES[selectedTravelMode].triggerDistance;
-        leaveDistance = TRAVEL_MODES[selectedTravelMode].leaveDistance;
-        slider.value = triggerDistance;
-        distanceValue.textContent = triggerDistance;
-        currentSpot = null;
-        enterTime = null;
-        console.log("移動スタイル:", selectedTravelMode, "接近:", triggerDistance, "離脱:", leaveDistance);
+        guideMode = this.dataset.guideMode;
+        applyGuideMode();
+    });
+});
+
+document.querySelectorAll(".exploreTravelModeBtn").forEach(btn => {
+    btn.addEventListener("click", function () {
+        document.querySelectorAll(".exploreTravelModeBtn").forEach(b => b.classList.remove("selected"));
+        this.classList.add("selected");
+        exploreTravelMode = this.dataset.mode;
+        selectedTravelMode = exploreTravelMode;
+        applyGuideMode();
     });
 });
 
@@ -177,8 +220,9 @@ slider.addEventListener(
   function () {
 
     triggerDistance = Number(slider.value);
-    const leaveBuffer = TRAVEL_MODES[selectedTravelMode].leaveDistance -
-        TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    const leaveBuffer = guideMode === "moving"
+        ? MOVING_LEAVE_DISTANCE - MOVING_GUIDE_DISTANCE
+        : TRAVEL_MODES[selectedTravelMode].leaveDistance - TRAVEL_MODES[selectedTravelMode].triggerDistance;
     leaveDistance = triggerDistance + leaveBuffer;
     distanceValue.textContent = triggerDistance;
 
@@ -321,6 +365,8 @@ if (guideActive) {
       ignoredSpots.has(spot.id)
       ||
       visitedSpots.has(spot.id)
+      ||
+      (guideMode === "moving" && shownSpots.has(spot.id))
     ) {
       continue;
     }
@@ -394,23 +440,18 @@ if (guideActive) {
 
     if (stayMs >= STAY_TIME) {
 
-      const last =
-        lastGuideTime[nearest.id] || 0;
-
+      const last = lastGuideTime[nearest.id] || 0;
       const now = Date.now();
 
-      // クールタイム確認
-      if (
-        now - last >
-        GUIDE_COOLDOWN
-      ) {
+      // 歩きながら案内には時間・移動距離による待ち時間を設けない。
+      // ドライブモードは従来の5分クールタイムを維持する。
+      const canGuide = guideMode !== "drive" || now - last > GUIDE_COOLDOWN;
 
+      if (canGuide) {
         startGuide(nearest);
-
-        lastGuideTime[
-          nearest.id
-        ] = now;
-
+        if (guideMode === "drive") {
+          lastGuideTime[nearest.id] = now;
+        }
       }
 
     }
@@ -459,7 +500,11 @@ let currentGuideText = "";
 async function startGuide(spot){
 
     guideReturnScreen = "searchPanel";
+    if (guideMode === "moving") {
+        shownSpots.add(spot.id);
+    }
     guideActive = true;
+    guidePaused = false;
     currentSpot = spot;
 
     let guideText = "";

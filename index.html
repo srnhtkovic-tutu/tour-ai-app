@@ -66,11 +66,17 @@
 
 </div>
 
-    <div id="travelModeSelect">
-        <p>移動スタイルを選んでください</p>
-        <button type="button" class="modeBtn selected" data-mode="walk">🚶 まちあるき</button>
-        <button type="button" class="modeBtn" data-mode="bicycle">🚴 ポタリング</button>
-        <button type="button" class="modeBtn" data-mode="drive">🚗 ドライブ</button>
+    <div id="guideModeSelect">
+        <p>寄り道先の見つけ方を選んでください</p>
+        <button type="button" class="guideModeBtn selected" data-guide-mode="moving">🚶 歩きながら近くを案内</button>
+        <button type="button" class="guideModeBtn" data-guide-mode="explore">🗺 周辺の寄り道先を探す</button>
+        <button type="button" class="guideModeBtn" data-guide-mode="drive">🚗 ドライブ</button>
+    </div>
+
+    <div id="exploreTravelModeSelect" style="display:none;">
+        <p>探索するときの移動スタイル</p>
+        <button type="button" class="exploreTravelModeBtn selected" data-mode="walk">🚶 徒歩</button>
+        <button type="button" class="exploreTravelModeBtn" data-mode="bicycle">🚴 自転車・ポタリング</button>
     </div>
 
     <p id="travelPurposePrompt">あなたの旅の目的を教えてください</p>
@@ -184,6 +190,17 @@
         メニューに戻る
     </button>
 
+</div>
+
+<!-- ========================= -->
+<!-- 周辺探索モード -->
+<!-- ========================= -->
+<div id="nearbyExploreScreen" class="featureScreen" style="display:none;">
+    <h2>🗺 周辺の寄り道先</h2>
+    <p id="nearbyExploreStatus">現在地を取得しています...</p>
+    <div id="nearbyExploreList"></div>
+    <button id="refreshNearbyExploreBtn" type="button">📍 現在地で再検索</button>
+    <button id="closeNearbyExploreBtn" type="button">メニューに戻る</button>
 </div>
 
 <!-- ========================= -->

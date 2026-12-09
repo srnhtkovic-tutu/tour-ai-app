@@ -771,8 +771,7 @@ function closeGuide(){
   spotInfoOpen = true;
 
   document.getElementById("spotMapScreen").style.display = "none";
-    document.getElementById("savedSpotsScreen").style.display = "none";
-    document.getElementById("nearbyExploreScreen").style.display = "none";
+  document.getElementById("savedSpotsScreen").style.display = "none";
   document.getElementById("nearbyExploreScreen").style.display = "none";
 
   if (guideReturnScreen === "spotMapScreen") {
@@ -1792,6 +1791,7 @@ async function openSpotGuide(spot, returnScreen) {
     document.getElementById("startPanel").style.display = "none";
     document.getElementById("spotMapScreen").style.display = "none";
     document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("nearbyExploreScreen").style.display = "none";
 
     let guideText = "";
     try {

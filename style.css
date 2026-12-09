@@ -87,36 +87,85 @@ body{
 }
 
 /* ===========================
-   移動スタイル選択
+   案内方式・周辺探索の移動スタイル
 =========================== */
 
-#travelModeSelect{
+#guideModeSelect,
+#exploreTravelModeSelect{
     width:100%;
     max-width:520px;
     text-align:center;
 }
 
-#travelModeSelect p{
+#guideModeSelect p,
+#exploreTravelModeSelect p{
     font-size:24px;
     margin:0 0 8px 0;
 }
 
-.modeBtn{
-    width:82%;
-    max-width:400px;
+.guideModeBtn,
+.exploreTravelModeBtn{
+    width:90%;
+    max-width:440px;
     padding:14px 18px;
     margin:8px auto 0;
     display:block;
-    font-size:24px;
+    font-size:22px;
     border:none;
     border-radius:14px;
     background:#eeeeee;
     color:#333;
 }
 
-.modeBtn.selected{
+.guideModeBtn.selected,
+.exploreTravelModeBtn.selected{
     background:#4caf50;
     color:white;
+}
+
+/* 周辺探索の候補一覧 */
+#nearbyExploreScreen{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    margin:12px 0;
+}
+
+#nearbyExploreStatus{
+    font-size:18px;
+    line-height:1.6;
+}
+
+.nearbySpotCard{
+    background:#f8f8f6;
+    border:1px solid #deded8;
+    border-radius:14px;
+    padding:16px;
+    margin:12px 0;
+}
+
+.nearbySpotCard h3{
+    margin:0 0 8px;
+    font-size:22px;
+    color:#2b5d34;
+}
+
+.nearbySpotDistance{
+    font-weight:bold;
+    margin:4px 0 8px;
+}
+
+.nearbySpotSummary{
+    font-size:17px;
+    line-height:1.6;
+    white-space:pre-wrap;
+}
+
+.nearbySpotOpenBtn{
+    background:#e8f1e8;
+    color:#24552b;
+    font-size:19px;
+    padding:14px;
 }
 
 /* 旅の目的選択の見出し */

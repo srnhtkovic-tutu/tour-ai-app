@@ -231,6 +231,8 @@ slider.addEventListener(
 
 
 // =========================
+applyGuideMode();
+
 // GPS監視開始
 // =========================
 
@@ -695,6 +697,10 @@ document
     `📍 ${spot.name} ▲`;
 
   updateSaveButton();
+  const ignoreButton = document.getElementById("ignoreBtn");
+  if (ignoreButton) {
+    ignoreButton.textContent = guideReturnScreen === "searchPanel" ? "❌ ほかをみる" : "一覧に戻る";
+  }
 }
 
 
@@ -714,27 +720,22 @@ document
 
     updateUsageLog();
 
-    const url =
-        `https://www.google.com/maps/dir/?api=1&destination=${currentSpot.lat},${currentSpot.lng}`;
-
-    visitedSpots.add(currentSpot.id);
+    const url = "https://www.google.com/maps/dir/?api=1&destination="
+        + currentSpot.lat + "," + currentSpot.lng;
 
     guidePaused = true;
 
-    guideActive = false;
-
-    document
-        .getElementById("guidePanel")
-        .style.display = "none";
-
-    document
-        .getElementById("searchMessage")
-        .textContent =
-        "Googleマップで目的地へ向かっています";
-
-    document
-        .getElementById("resumeScreen")
-        .style.display = "block";
+    if (guideMode === "drive") {
+        visitedSpots.add(currentSpot.id);
+        guideActive = false;
+        document.getElementById("guidePanel").style.display = "none";
+        document.getElementById("searchMessage").textContent = "Googleマップで目的地へ向かっています";
+        document.getElementById("resumeScreen").style.display = "block";
+    } else {
+        // 徒歩の案内・周辺探索は、地図から戻っても同じ詳細を表示して保留する
+        guideActive = true;
+        document.getElementById("resumeScreen").style.display = "none";
+    }
 
     window.open(url, "_blank");
 
@@ -764,12 +765,15 @@ function closeGuide(){
 
   document.getElementById("guidePanel").style.display = "none";
   guideActive = false;
+  guidePaused = false;
   currentSpot = null;
   enterTime = null;
   spotInfoOpen = true;
 
   document.getElementById("spotMapScreen").style.display = "none";
-  document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("nearbyExploreScreen").style.display = "none";
+  document.getElementById("nearbyExploreScreen").style.display = "none";
 
   if (guideReturnScreen === "spotMapScreen") {
     document.getElementById("spotMapScreen").style.display = "block";
@@ -777,6 +781,8 @@ function closeGuide(){
   } else if (guideReturnScreen === "savedSpotsScreen") {
     document.getElementById("savedSpotsScreen").style.display = "block";
     renderSavedSpots();
+  } else if (guideReturnScreen === "nearbyExploreScreen") {
+    document.getElementById("nearbyExploreScreen").style.display = "block";
   } else if (guideReturnScreen === "startPanel") {
     document.getElementById("startPanel").style.display = "flex";
   } else {
@@ -1197,6 +1203,8 @@ async function finishExploration() {
         .getElementById("searchPanel")
         .style.display = "none";
 
+    document.getElementById("nearbyExploreScreen").style.display = "none";
+
     // 開始画面へ
     document
         .getElementById("startPanel")
@@ -1592,15 +1600,39 @@ function updateSaveButton() {
     const button = document.getElementById("saveSpotBtn");
     if (!button || !currentSpot) return;
     const saved = savedSpotIds.has(String(currentSpot.id));
-    button.textContent = saved ? "★ あとで行く済み（解除）" : "☆ あとで行く";
+    const autoMovingGuide = guideReturnScreen === "searchPanel" && guideMode === "moving";
+    if (autoMovingGuide) {
+        button.textContent = saved ? "★ 保存済み・次へ" : "☆ あとで行く・次へ";
+    } else {
+        button.textContent = saved ? "★ あとで行く済み（解除）" : "☆ あとで行く";
+    }
     button.classList.toggle("saved", saved);
 }
+
+
 
 function toggleSavedSpot() {
     if (!currentSpot) return;
     updateLastActivity();
     const id = String(currentSpot.id);
     const wasSaved = savedSpotIds.has(id);
+    const autoMovingGuide = guideReturnScreen === "searchPanel" && guideMode === "moving";
+
+    if (autoMovingGuide) {
+        // 自動案内中の「あとで」は保存を確定し、次の候補へ進む操作とする。
+        if (!wasSaved) {
+            savedSpotIds.add(id);
+            if (!persistSavedSpotIds()) {
+                savedSpotIds.delete(id);
+                updateSaveButton();
+                return;
+            }
+        }
+        updateSaveButton();
+        closeGuide();
+        return;
+    }
+
     if (wasSaved) savedSpotIds.delete(id);
     else savedSpotIds.add(id);
 
@@ -1615,6 +1647,8 @@ function toggleSavedSpot() {
         renderSavedSpots();
     }
 }
+
+
 
 function renderSavedSpots() {
     const list = document.getElementById("savedSpotList");
@@ -1770,6 +1804,107 @@ async function openSpotGuide(spot, returnScreen) {
     showGuidePanel(guideText, spot);
 }
 
+function resetSessionSpotState() {
+    ignoredSpots.clear();
+    visitedSpots.clear();
+    shownSpots.clear();
+    Object.keys(lastGuideTime).forEach(id => delete lastGuideTime[id]);
+}
+
+async function startNearbyExploration() {
+    resetSessionSpotState();
+    guidePaused = false;
+    guideActive = false;
+    currentSpot = null;
+    enterTime = null;
+    usageStartLocationRecorded = false;
+
+    document.getElementById("startPanel").style.display = "none";
+    document.getElementById("searchPanel").style.display = "none";
+    document.getElementById("guidePanel").style.display = "none";
+    document.getElementById("resumeScreen").style.display = "none";
+    document.getElementById("spotMapScreen").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("nearbyExploreScreen").style.display = "block";
+    document.getElementById("nearbyExploreStatus").textContent = "現在地を取得しています...";
+
+    await startUsageLog();
+    updateLastActivity();
+    startInactivityMonitor();
+    searchNearbyExploration();
+}
+
+function searchNearbyExploration() {
+    updateLastActivity();
+    const status = document.getElementById("nearbyExploreStatus");
+    status.textContent = "現在地を取得しています...";
+    if (!navigator.geolocation) {
+        status.textContent = "この端末では位置情報を利用できません。";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            if (usageLogId !== null && usageStartedAt !== null) setUsageStartLocation(lat, lng);
+            renderNearbyExploration(lat, lng);
+        },
+        error => {
+            console.warn("周辺探索の位置情報を取得できません:", error);
+            status.textContent = "現在地を取得できませんでした。位置情報の利用を許可して、もう一度お試しください。";
+            document.getElementById("nearbyExploreList").replaceChildren();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
+function renderNearbyExploration(currentLat, currentLng) {
+    const radius = TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    const list = document.getElementById("nearbyExploreList");
+    const status = document.getElementById("nearbyExploreStatus");
+    list.replaceChildren();
+
+    const nearby = spots
+        .filter(hasValidCoordinates)
+        .map(spot => ({ spot, distance: getDistance(currentLat, currentLng, spot.lat, spot.lng) }))
+        .filter(item => item.distance <= radius)
+        .sort((a, b) => a.distance - b.distance);
+
+    status.textContent = nearby.length
+        ? "現在地から" + radius.toLocaleString() + "m以内のスポット " + nearby.length + "件です。候補は検索時点の位置を基準に表示しています。"
+        : "現在地から" + radius.toLocaleString() + "m以内に案内できるスポットはありません。";
+
+    nearby.forEach(({ spot, distance }) => {
+        const card = document.createElement("article");
+        card.className = "nearbySpotCard";
+        const title = document.createElement("h3");
+        title.textContent = spot.name;
+        card.appendChild(title);
+
+        const distanceText = document.createElement("p");
+        distanceText.className = "nearbySpotDistance";
+        distanceText.textContent = "現在地から約" + Math.round(distance) + "m";
+        card.appendChild(distanceText);
+
+        const description = spot.catchCopy || spot.topReason || "";
+        if (description) {
+            const summary = document.createElement("p");
+            summary.className = "nearbySpotSummary";
+            summary.textContent = description;
+            card.appendChild(summary);
+        }
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "nearbySpotOpenBtn";
+        openButton.textContent = "詳しく見る";
+        openButton.addEventListener("click", () => openSpotGuide(spot, "nearbyExploreScreen"));
+        card.appendChild(openButton);
+        list.appendChild(card);
+    });
+}
+
 document.getElementById("openSpotMapBtn").addEventListener("click", showSpotMap);
 document.getElementById("refreshMapLocationBtn").addEventListener("click", showSpotMap);
 document.getElementById("closeSpotMapBtn").addEventListener("click", () => {
@@ -1777,6 +1912,8 @@ document.getElementById("closeSpotMapBtn").addEventListener("click", () => {
     document.getElementById("startPanel").style.display = "flex";
 });
 document.getElementById("openSavedSpotsBtn").addEventListener("click", showSavedSpots);
+document.getElementById("refreshNearbyExploreBtn").addEventListener("click", searchNearbyExploration);
+document.getElementById("closeNearbyExploreBtn").addEventListener("click", finishExploration);
 document.getElementById("closeSavedSpotsBtn").addEventListener("click", () => {
     document.getElementById("savedSpotsScreen").style.display = "none";
     document.getElementById("startPanel").style.display = "flex";
@@ -1922,9 +2059,15 @@ document
         );
 
         // =========================
+        // 周辺探索は開始時に一度だけ現在地を取得し、候補一覧を固定する。
+        if (guideMode === "explore") {
+            await startNearbyExploration();
+            return;
+        }
+
         // 新しい探索を開始
         // =========================
-
+        resetSessionSpotState();
         guidePaused = false;
         guideActive = false;
         currentSpot = null;
@@ -1938,6 +2081,7 @@ document
         document.getElementById("resumeScreen").style.display = "none";
         document.getElementById("spotMapScreen").style.display = "none";
         document.getElementById("savedSpotsScreen").style.display = "none";
+        document.getElementById("nearbyExploreScreen").style.display = "none";
         document.getElementById("searchMessage").textContent = "おすすめスポットを探しています";
 
         // 利用ログ開始

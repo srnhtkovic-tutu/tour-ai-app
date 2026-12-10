@@ -726,11 +726,12 @@ document
     guidePaused = true;
 
     if (guideMode === "drive") {
+        // ドライブは訪問済みに登録し、戻ったときも同じ施設詳細を表示したままにする。
+        // 詳細を閉じるまでは次の施設を自動表示せず、閉じた後に次の候補へ進む。
         visitedSpots.add(currentSpot.id);
-        guideActive = false;
-        document.getElementById("guidePanel").style.display = "none";
-        document.getElementById("searchMessage").textContent = "Googleマップで目的地へ向かっています";
-        document.getElementById("resumeScreen").style.display = "block";
+        guideActive = true;
+        guidePaused = false;
+        document.getElementById("resumeScreen").style.display = "none";
     } else {
         // 徒歩の案内・周辺探索は、地図から戻っても同じ詳細を表示して保留する
         guideActive = true;

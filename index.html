@@ -66,42 +66,40 @@
 
 </div>
 
-    <div id="guideModeSelect">
-        <p>寄り道先の見つけ方を選んでください</p>
-        <button type="button" class="guideModeBtn selected" data-guide-mode="moving">🚶 歩きながら近くを案内</button>
-        <button type="button" class="guideModeBtn" data-guide-mode="explore">🗺 周辺の寄り道先を探す</button>
-        <button type="button" class="guideModeBtn" data-guide-mode="drive">🚗 ドライブ</button>
+    <button id="repeatLastSettingsBtn" type="button" class="repeatLastSettingsBtn" style="display:none;">前回と同じ設定で始める</button>
+
+    <div id="wizardStep1" class="wizardStep">
+        <p id="travelPurposePrompt">今日は何を楽しみたいですか？</p>
+        <button class="typeBtn selected" data-type="グルメ">🍴 グルメ</button>
+        <button class="typeBtn" data-type="癒し・リラックス">🌿 癒し・リラックス</button>
+        <button class="typeBtn" data-type="歴史・文化探訪">🏯 歴史・文化探訪</button>
+        <button class="typeBtn" data-type="自然体験・アクティビティ">🌳 自然体験・アクティビティ</button>
+        <button id="toWizardStep2Btn" type="button" class="wizardNextBtn">次へ</button>
     </div>
 
-    <div id="exploreTravelModeSelect" style="display:none;">
-        <p>探索するときの移動スタイル</p>
-        <button type="button" class="exploreTravelModeBtn selected" data-mode="walk">🚶 徒歩</button>
-        <button type="button" class="exploreTravelModeBtn" data-mode="bicycle">🚴 自転車・ポタリング</button>
+    <div id="wizardStep2" class="wizardStep" style="display:none;">
+        <p>今日はどんなふうに移動しますか？</p>
+        <button type="button" class="travelStyleBtn selected" data-travel-style="walk">🚶 徒歩</button>
+        <button type="button" class="travelStyleBtn" data-travel-style="bicycle">🚴 自転車・ポタリング</button>
+        <button type="button" class="travelStyleBtn" data-travel-style="drive">🚗 車</button>
+        <div class="wizardActions">
+            <button id="backToWizardStep1Btn" type="button" class="wizardBackBtn">戻る</button>
+            <button id="toWizardStep3Btn" type="button" class="wizardNextBtn">次へ</button>
+        </div>
     </div>
 
-    <p id="travelPurposePrompt">あなたの旅の目的を教えてください</p>
-
-    <button class="typeBtn selected" data-type="グルメ">
-        🍴 グルメ
-    </button>
-
-    <button class="typeBtn" data-type="癒し・リラックス">
-        🌿 癒し・リラックス
-    </button>
-
-    <button class="typeBtn" data-type="歴史・文化探訪">
-        🏯 歴史・文化探訪
-    </button>
-
-    <button class="typeBtn" data-type="自然体験・アクティビティ">
-        🚴 自然体験・アクティビティ
-    </button>
-
-    <button id="startGuideBtn">
-
-        ▶ ガイド開始
-
-    </button>
+    <div id="wizardStep3" class="wizardStep" style="display:none;">
+        <p id="guideChoicePrompt">今日はどんな楽しみ方をしますか？</p>
+        <div id="guideChoiceOptions">
+            <button type="button" class="guideModeBtn selected" data-guide-mode="moving">🚶 歩きながら近くを案内</button>
+            <button type="button" class="guideModeBtn" data-guide-mode="explore">🗺 周辺の寄り道先を探す</button>
+        </div>
+        <p id="guideChoiceDescription" class="guideChoiceDescription"></p>
+        <div class="wizardActions">
+            <button id="backToWizardStep2Btn" type="button" class="wizardBackBtn">戻る</button>
+            <button id="startGuideBtn" type="button">▶ ガイド開始</button>
+        </div>
+    </div>
 
     <button id="openSpotMapBtn" class="menuFeatureBtn">🗺 スポットマップ</button>
     <button id="openSavedSpotsBtn" class="menuFeatureBtn">★ あとで行く</button>

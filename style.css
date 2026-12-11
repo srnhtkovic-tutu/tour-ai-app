@@ -878,3 +878,98 @@ button{
 .spot-name-tooltip::before {
     border-top-color: #55734f;
 }
+
+
+/* ===========================
+   初期メニュー：3段階ガイダンス
+=========================== */
+.wizardStep {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.wizardStep > p:first-child {
+    width: 100%;
+    margin: 12px 0 10px;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.travelStyleBtn {
+    width: 90%;
+    max-width: 440px;
+    padding: 18px;
+    margin: 4px auto;
+    border: none;
+    border-radius: 14px;
+    background: #eeeeee;
+    color: #333;
+    font-size: 24px;
+}
+
+.travelStyleBtn.selected {
+    background: #4caf50;
+    color: white;
+}
+
+.wizardActions {
+    display: flex;
+    width: 100%;
+    max-width: 520px;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.wizardActions button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 18px 10px;
+    font-size: 22px;
+}
+
+.wizardNextBtn {
+    background: #2b5d34;
+    color: white;
+}
+
+.wizardBackBtn {
+    background: #eeeeee;
+    color: #333;
+}
+
+#guideChoiceOptions {
+    width: 100%;
+}
+
+.guideChoiceDescription {
+    max-width: 520px;
+    margin: 8px 0 14px;
+    font-size: 19px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.wizardActions #startGuideBtn {
+    max-width: none;
+    padding: 18px 10px;
+    font-size: 22px;
+}
+
+.repeatLastSettingsBtn {
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    border: 2px solid #2b5d34;
+    border-radius: 14px;
+    background: #f4f8f2;
+    color: #2b5d34;
+    font-size: 20px;
+    font-weight: bold;
+}

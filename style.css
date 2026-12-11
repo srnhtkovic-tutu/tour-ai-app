@@ -974,3 +974,28 @@ button{
     font-size: 20px;
     font-weight: bold;
 }
+
+
+/* 初期メニュー：視線誘導と操作の優先順位 */
+#startPanel{gap:12px;padding:18px 20px max(22px,env(safe-area-inset-bottom));}
+#startPanel h1{width:100%;margin:4px 0 0;padding-right:44px;font-size:clamp(25px,6vw,34px);line-height:1.25;text-align:center;}
+.menuUtilityTop{position:absolute;top:14px;right:16px;display:flex;justify-content:flex-end;}
+.menuIconBtn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;margin:0;padding:0;border:1px solid #d9dfd6;border-radius:50%;background:#f5f7f3;color:#315b35;font-size:23px;line-height:1;}
+#languageSelect{display:flex;justify-content:center;gap:8px;width:auto;margin:0;padding:8px;border:1px solid #e1e5de;border-radius:12px;background:#fafbf9;}
+#languageSelect .languageBtn{width:auto;min-width:112px;margin:0;padding:9px 14px;font-size:16px;border-radius:9px;}
+.wizardStep{gap:9px;max-width:520px;}
+.wizardStep > p:first-child{margin:5px 0 12px;font-size:clamp(25px,6vw,31px);line-height:1.35;color:#263f29;}
+.wizardProgress{align-self:flex-start;margin:8px 0 0;color:#7b8578;font-size:12px;font-weight:700;letter-spacing:.12em;}
+.typeBtn,.travelStyleBtn,.guideModeBtn{width:100%;max-width:500px;margin:0;padding:15px 16px;border:1px solid #dfe4dc;border-radius:12px;background:#f4f6f2;color:#303a30;font-size:19px;line-height:1.3;text-align:center;}
+.typeBtn.selected,.travelStyleBtn.selected,.guideModeBtn.selected{border:2px solid #2b5d34;background:#e8f1e6;color:#214b28;font-weight:700;}
+.wizardActions{width:100%;max-width:500px;margin-top:12px;gap:10px;}
+.wizardActions button{min-height:54px;padding:13px 12px;border-radius:12px;font-size:19px;font-weight:700;}
+.wizardActionsSingle{justify-content:flex-end;}
+.wizardActionsSingle .wizardNextBtn{flex:1;}
+.wizardBackBtn{border:1px solid #d8ddd6;}
+.wizardNextBtn,.wizardActions #startGuideBtn{background:#2b5d34;color:#fff;}
+.guideChoiceDescription{max-width:480px;margin:2px 0 8px;color:#606a5e;font-size:16px;line-height:1.5;}
+.repeatLastSettingsBtn{width:auto;max-width:none;margin:4px 0 0;padding:8px 14px;border:0;background:transparent;color:#526b50;font-size:15px;font-weight:600;text-decoration:underline;}
+.menuUtilityBottom{display:flex;justify-content:center;gap:18px;width:100%;margin-top:4px;padding-top:10px;border-top:1px solid #edf0eb;}
+.menuUtilityBottom .menuIconBtn{width:42px;height:42px;min-width:42px;font-size:21px;}
+@media(max-width:700px){#startPanel{padding:16px 18px max(18px,env(safe-area-inset-bottom));gap:10px;}#startPanel h1{font-size:27px;}.wizardStep > p:first-child{font-size:26px;}.typeBtn,.travelStyleBtn,.guideModeBtn{padding:14px 12px;font-size:18px;}.wizardActions button{font-size:18px;}}

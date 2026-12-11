@@ -999,3 +999,69 @@ button{
 .menuUtilityBottom{display:flex;justify-content:center;gap:18px;width:100%;margin-top:4px;padding-top:10px;border-top:1px solid #edf0eb;}
 .menuUtilityBottom .menuIconBtn{width:42px;height:42px;min-width:42px;font-size:21px;}
 @media(max-width:700px){#startPanel{padding:16px 18px max(18px,env(safe-area-inset-bottom));gap:10px;}#startPanel h1{font-size:27px;}.wizardStep > p{font-size:26px;}.typeBtn,.travelStyleBtn,.guideModeBtn{padding:14px 12px;font-size:18px;}.wizardActions button{font-size:18px;}}
+
+
+/* 初期メニュー：説明を抑え、選択ボタンを主役に */
+.wizardStep{gap:12px;}
+.wizardStep > p{
+    margin:4px 0 8px;
+    font-size:clamp(22px,5.5vw,27px);
+    line-height:1.3;
+}
+.wizardProgress{
+    margin:4px 0 0;
+    font-size:10px;
+    letter-spacing:.1em;
+}
+.typeBtn,.travelStyleBtn,.guideModeBtn{
+    min-height:64px;
+    padding:18px 14px;
+    font-size:21px;
+    font-weight:600;
+    border-radius:14px;
+}
+.typeBtn.selected,.travelStyleBtn.selected,.guideModeBtn.selected{
+    border-width:3px;
+    font-weight:700;
+}
+#guideChoiceOptions{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.guideChoiceDescription{
+    margin:0;
+    font-size:13px;
+    line-height:1.35;
+    color:#697267;
+    text-align:center;
+}
+.wizardActions{
+    margin-top:14px;
+}
+.wizardActions button{
+    min-height:58px;
+    font-size:20px;
+    border-radius:13px;
+}
+.wizardActions #startGuideBtn{
+    flex:1;
+    min-height:62px;
+    font-size:21px;
+    font-weight:700;
+}
+.wizardActions .wizardBackBtn{
+    flex:0 0 34%;
+    max-width:150px;
+}
+@media(max-width:700px){
+    .wizardStep{gap:11px;}
+    .wizardStep > p{font-size:23px;}
+    .typeBtn,.travelStyleBtn,.guideModeBtn{
+        min-height:66px;
+        padding:17px 12px;
+        font-size:20px;
+    }
+    .guideChoiceDescription{font-size:12px;}
+    .wizardActions button{font-size:19px;}
+}

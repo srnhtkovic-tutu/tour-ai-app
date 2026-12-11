@@ -62,7 +62,6 @@ const MOVING_GUIDE_DISTANCE = 100;
 const MOVING_LEAVE_DISTANCE = 130;
 let guideMode = "moving";
 let selectedTravelMode = "walk";
-let exploreTravelMode = "walk";
 let triggerDistance = MOVING_GUIDE_DISTANCE;
 let leaveDistance = MOVING_LEAVE_DISTANCE;
 

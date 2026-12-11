@@ -1323,10 +1323,12 @@ async function finishExploration() {
 
     document.getElementById("nearbyExploreScreen").style.display = "none";
 
-    // 開始画面へ
+    // 開始画面へ戻り、ガイダンスの最初の段階を表示する。
     document
         .getElementById("startPanel")
         .style.display = "";
+
+    showWizardStep(1);
 
     console.log(
         "探索を終了しました"

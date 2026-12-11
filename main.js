@@ -101,6 +101,8 @@ const shownSpots = new Set();
 const SAVED_SPOTS_KEY = "tabitsuzuki_saved_spot_ids_v1";
 let savedSpotIds = new Set();
 let guideReturnScreen = "searchPanel";
+let nearbyExploreItems = [];
+let nearbyExploreIndex = 0;
 let navigationReturnScreen = "searchPanel";
 let spotMap = null;
 let spotMapMarkers = null;
@@ -1862,49 +1864,125 @@ function searchNearbyExploration() {
 
 function renderNearbyExploration(currentLat, currentLng) {
     const radius = TRAVEL_MODES[selectedTravelMode].triggerDistance;
-    const list = document.getElementById("nearbyExploreList");
     const status = document.getElementById("nearbyExploreStatus");
-    list.replaceChildren();
 
-    const nearby = spots
+    nearbyExploreItems = spots
         .filter(hasValidCoordinates)
-        .map(spot => ({ spot, distance: getDistance(currentLat, currentLng, spot.lat, spot.lng) }))
+        .map(spot => ({
+            spot,
+            distance: getDistance(currentLat, currentLng, spot.lat, spot.lng)
+        }))
         .filter(item => item.distance <= radius)
         .sort((a, b) => a.distance - b.distance);
 
-    status.textContent = nearby.length
-        ? "現在地から" + radius.toLocaleString() + "m以内のスポット " + nearby.length + "件です。候補は検索時点の位置を基準に表示しています。"
+    nearbyExploreIndex = 0;
+    status.textContent = nearbyExploreItems.length
+        ? "現在地から" + radius.toLocaleString() + "m以内のスポット " + nearbyExploreItems.length + "件です。候補は検索時点の位置を基準に表示しています。"
         : "現在地から" + radius.toLocaleString() + "m以内に案内できるスポットはありません。";
 
-    nearby.forEach(({ spot, distance }) => {
-        const card = document.createElement("article");
-        card.className = "nearbySpotCard";
-        const title = document.createElement("h3");
-        title.textContent = spot.name;
-        card.appendChild(title);
-
-        const distanceText = document.createElement("p");
-        distanceText.className = "nearbySpotDistance";
-        distanceText.textContent = "現在地から約" + Math.round(distance) + "m";
-        card.appendChild(distanceText);
-
-        const description = spot.catchCopy || spot.topReason || "";
-        if (description) {
-            const summary = document.createElement("p");
-            summary.className = "nearbySpotSummary";
-            summary.textContent = description;
-            card.appendChild(summary);
-        }
-
-        const openButton = document.createElement("button");
-        openButton.type = "button";
-        openButton.className = "nearbySpotOpenBtn";
-        openButton.textContent = "詳しく見る";
-        openButton.addEventListener("click", () => openSpotGuide(spot, "nearbyExploreScreen"));
-        card.appendChild(openButton);
-        list.appendChild(card);
-    });
+    renderNearbyExploreCard();
 }
+
+function renderNearbyExploreCard() {
+    const list = document.getElementById("nearbyExploreList");
+    list.replaceChildren();
+
+    const total = nearbyExploreItems.length;
+    if (!total) return;
+
+    const item = nearbyExploreItems[nearbyExploreIndex];
+    const spot = item.spot;
+
+    const pager = document.createElement("div");
+    pager.className = "nearbySpotPager";
+    pager.setAttribute("aria-live", "polite");
+    pager.textContent = (nearbyExploreIndex + 1) + " / " + total + "件";
+    list.appendChild(pager);
+
+    const card = document.createElement("article");
+    card.className = "nearbySpotCard";
+
+    if (spot.imageUrl) {
+        const image = document.createElement("img");
+        image.className = "nearbySpotImage";
+        image.src = spot.imageUrl;
+        image.alt = spot.name + "の写真";
+        image.loading = "lazy";
+        image.onerror = () => image.remove();
+        card.appendChild(image);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = spot.name;
+    card.appendChild(title);
+
+    const distanceText = document.createElement("p");
+    distanceText.className = "nearbySpotDistance";
+    distanceText.textContent = "現在地から約" + Math.round(item.distance) + "m";
+    card.appendChild(distanceText);
+
+    const description = spot.catchCopy || spot.topReason || "";
+    if (description) {
+        const summary = document.createElement("p");
+        summary.className = "nearbySpotSummary";
+        summary.textContent = description;
+        card.appendChild(summary);
+    }
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "nearbySpotOpenBtn";
+    openButton.textContent = "詳しく見る";
+    openButton.addEventListener("click", () => openSpotGuide(spot, "nearbyExploreScreen"));
+    card.appendChild(openButton);
+    list.appendChild(card);
+
+    const controls = document.createElement("div");
+    controls.className = "nearbySpotNavigation";
+
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.className = "nearbySpotNavBtn";
+    previousButton.textContent = "← 前へ";
+    previousButton.disabled = nearbyExploreIndex === 0;
+    previousButton.addEventListener("click", () => moveNearbyExploreCard(-1));
+
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.className = "nearbySpotNavBtn";
+    nextButton.textContent = "次へ →";
+    nextButton.disabled = nearbyExploreIndex === total - 1;
+    nextButton.addEventListener("click", () => moveNearbyExploreCard(1));
+
+    controls.append(previousButton, nextButton);
+    list.appendChild(controls);
+}
+
+function moveNearbyExploreCard(direction) {
+    const nextIndex = nearbyExploreIndex + direction;
+    if (nextIndex < 0 || nextIndex >= nearbyExploreItems.length) return;
+    nearbyExploreIndex = nextIndex;
+    renderNearbyExploreCard();
+}
+
+const nearbyExploreList = document.getElementById("nearbyExploreList");
+let nearbyExploreTouchStartX = null;
+
+nearbyExploreList.addEventListener("touchstart", event => {
+    if (event.target.closest("button")) {
+        nearbyExploreTouchStartX = null;
+        return;
+    }
+    nearbyExploreTouchStartX = event.changedTouches[0].clientX;
+}, { passive: true });
+
+nearbyExploreList.addEventListener("touchend", event => {
+    if (nearbyExploreTouchStartX === null) return;
+    const deltaX = event.changedTouches[0].clientX - nearbyExploreTouchStartX;
+    nearbyExploreTouchStartX = null;
+    if (Math.abs(deltaX) < 50) return;
+    moveNearbyExploreCard(deltaX < 0 ? 1 : -1);
+}, { passive: true });
 
 document.getElementById("openSpotMapBtn").addEventListener("click", showSpotMap);
 document.getElementById("refreshMapLocationBtn").addEventListener("click", showSpotMap);

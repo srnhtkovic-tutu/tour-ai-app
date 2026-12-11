@@ -87,36 +87,135 @@ body{
 }
 
 /* ===========================
-   移動スタイル選択
+   案内方式・周辺探索の移動スタイル
 =========================== */
 
-#travelModeSelect{
+#guideModeSelect,
+#exploreTravelModeSelect{
     width:100%;
     max-width:520px;
     text-align:center;
 }
 
-#travelModeSelect p{
+#guideModeSelect p,
+#exploreTravelModeSelect p{
     font-size:24px;
     margin:0 0 8px 0;
 }
 
-.modeBtn{
-    width:82%;
-    max-width:400px;
+.guideModeBtn,
+.exploreTravelModeBtn{
+    width:90%;
+    max-width:440px;
     padding:14px 18px;
     margin:8px auto 0;
     display:block;
-    font-size:24px;
+    font-size:22px;
     border:none;
     border-radius:14px;
     background:#eeeeee;
     color:#333;
 }
 
-.modeBtn.selected{
+.guideModeBtn.selected,
+.exploreTravelModeBtn.selected{
     background:#4caf50;
     color:white;
+}
+
+/* 周辺探索：横スワイプ式スポットカード */
+#nearbyExploreScreen{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    margin:12px 0;
+}
+
+#nearbyExploreStatus{
+    font-size:18px;
+    line-height:1.6;
+}
+
+.nearbySpotPager{
+    margin:14px 0 10px;
+    color:#2b5d34;
+    font-size:20px;
+    font-weight:bold;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+}
+
+.nearbySpotCard{
+    overflow:hidden;
+    background:#f8f8f6;
+    border:1px solid #deded8;
+    border-radius:16px;
+    padding:16px;
+    margin:12px 0;
+    min-height:220px;
+}
+
+.nearbySpotImage{
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:none;
+    aspect-ratio:auto;
+    object-fit:contain;
+    border-radius:12px;
+    margin:0 0 16px;
+}
+
+.nearbySpotCard h3{
+    margin:0 0 8px;
+    font-size:26px;
+    line-height:1.4;
+    color:#2b5d34;
+}
+
+.nearbySpotDistance{
+    font-size:18px;
+    font-weight:bold;
+    margin:4px 0 12px;
+}
+
+.nearbySpotSummary{
+    font-size:19px;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+
+.nearbySpotOpenBtn{
+    background:#e8f1e8;
+    color:#24552b;
+    font-size:20px;
+    padding:16px;
+}
+
+.nearbySpotNavigation{
+    display:flex;
+    gap:12px;
+    margin:14px 0 4px;
+}
+
+.nearbySpotNavBtn{
+    flex:1;
+    width:auto;
+    margin:0;
+    padding:15px 10px;
+    background:#edf2ec;
+    color:#24552b;
+    font-size:19px;
+    font-weight:bold;
+}
+
+.nearbySpotNavBtn:disabled{
+    opacity:.35;
+    cursor:default;
+}
+
+#nearbyExploreList{
+    touch-action:pan-y;
 }
 
 /* 旅の目的選択の見出し */
@@ -778,4 +877,322 @@ button{
 }
 .spot-name-tooltip::before {
     border-top-color: #55734f;
+}
+
+
+/* ===========================
+   初期メニュー：3段階ガイダンス
+=========================== */
+.wizardStep {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.wizardStep > p:first-child {
+    width: 100%;
+    margin: 12px 0 10px;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.travelStyleBtn {
+    width: 90%;
+    max-width: 440px;
+    padding: 18px;
+    margin: 4px auto;
+    border: none;
+    border-radius: 14px;
+    background: #eeeeee;
+    color: #333;
+    font-size: 24px;
+}
+
+.travelStyleBtn.selected {
+    background: #4caf50;
+    color: white;
+}
+
+.wizardActions {
+    display: flex;
+    width: 100%;
+    max-width: 520px;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.wizardActions button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 18px 10px;
+    font-size: 22px;
+}
+
+.wizardNextBtn {
+    background: #2b5d34;
+    color: white;
+}
+
+.wizardBackBtn {
+    background: #eeeeee;
+    color: #333;
+}
+
+#guideChoiceOptions {
+    width: 100%;
+}
+
+.guideChoiceDescription {
+    max-width: 520px;
+    margin: 8px 0 14px;
+    font-size: 19px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.wizardActions #startGuideBtn {
+    width: auto;
+    max-width: none;
+    padding: 18px 10px;
+    font-size: 22px;
+}
+
+.repeatLastSettingsBtn {
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    border: 2px solid #2b5d34;
+    border-radius: 14px;
+    background: #f4f8f2;
+    color: #2b5d34;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+
+/* 初期メニュー：視線誘導と操作の優先順位 */
+#startPanel{gap:12px;padding:18px 20px max(22px,env(safe-area-inset-bottom));}
+#startPanel h1{width:100%;margin:4px 0 0;padding-right:44px;font-size:clamp(25px,6vw,34px);line-height:1.25;text-align:center;}
+.menuUtilityTop{position:absolute;top:14px;right:16px;display:flex;justify-content:flex-end;}
+.menuIconBtn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;margin:0;padding:0;border:1px solid #d9dfd6;border-radius:50%;background:#f5f7f3;color:#315b35;font-size:23px;line-height:1;}
+#languageSelect{display:flex;justify-content:center;gap:8px;width:auto;margin:0;padding:8px;border:1px solid #e1e5de;border-radius:12px;background:#fafbf9;}
+#languageSelect .languageBtn{width:auto;min-width:112px;margin:0;padding:9px 14px;font-size:16px;border-radius:9px;}
+.wizardStep{gap:9px;max-width:520px;}
+.wizardStep > p{margin:5px 0 12px;font-size:clamp(25px,6vw,31px);line-height:1.35;color:#263f29;}
+.wizardProgress{align-self:flex-start;margin:8px 0 0;color:#7b8578;font-size:12px;font-weight:700;letter-spacing:.12em;}
+.typeBtn,.travelStyleBtn,.guideModeBtn{width:100%;max-width:500px;margin:0;padding:15px 16px;border:1px solid #dfe4dc;border-radius:12px;background:#f4f6f2;color:#303a30;font-size:19px;line-height:1.3;text-align:center;}
+.typeBtn.selected,.travelStyleBtn.selected,.guideModeBtn.selected{border:2px solid #2b5d34;background:#e8f1e6;color:#214b28;font-weight:700;}
+.wizardActions{width:100%;max-width:500px;margin-top:12px;gap:10px;}
+.wizardActions button{min-height:54px;padding:13px 12px;border-radius:12px;font-size:19px;font-weight:700;}
+.wizardActionsSingle{justify-content:flex-end;}
+.wizardActionsSingle .wizardNextBtn{flex:1;}
+.wizardBackBtn{border:1px solid #d8ddd6;}
+.wizardNextBtn,.wizardActions #startGuideBtn{background:#2b5d34;color:#fff;}
+.guideChoiceDescription{max-width:480px;margin:2px 0 8px;color:#606a5e;font-size:16px;line-height:1.5;}
+.repeatLastSettingsBtn{width:auto;max-width:none;margin:4px 0 0;padding:8px 14px;border:0;background:transparent;color:#526b50;font-size:15px;font-weight:600;text-decoration:underline;}
+.menuUtilityBottom{display:flex;justify-content:center;gap:18px;width:100%;margin-top:4px;padding-top:10px;border-top:1px solid #edf0eb;}
+.menuUtilityBottom .menuIconBtn{width:42px;height:42px;min-width:42px;font-size:21px;}
+@media(max-width:700px){#startPanel{padding:16px 18px max(18px,env(safe-area-inset-bottom));gap:10px;}#startPanel h1{font-size:27px;}.wizardStep > p{font-size:26px;}.typeBtn,.travelStyleBtn,.guideModeBtn{padding:14px 12px;font-size:18px;}.wizardActions button{font-size:18px;}}
+
+
+/* 初期メニュー：説明を抑え、選択ボタンを主役に */
+.wizardStep{gap:12px;}
+.wizardStep > p{
+    margin:4px 0 8px;
+    font-size:clamp(22px,5.5vw,27px);
+    line-height:1.3;
+}
+.wizardProgress{
+    margin:4px 0 0;
+    font-size:10px;
+    letter-spacing:.1em;
+}
+.typeBtn,.travelStyleBtn,.guideModeBtn{
+    min-height:64px;
+    padding:18px 14px;
+    font-size:21px;
+    font-weight:600;
+    border-radius:14px;
+}
+.typeBtn.selected,.travelStyleBtn.selected,.guideModeBtn.selected{
+    border-width:3px;
+    font-weight:700;
+}
+#guideChoiceOptions{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.guideChoiceDescription{
+    margin:0;
+    font-size:13px;
+    line-height:1.35;
+    color:#697267;
+    text-align:center;
+}
+.wizardActions{
+    margin-top:14px;
+}
+.wizardActions button{
+    min-height:58px;
+    font-size:20px;
+    border-radius:13px;
+}
+.wizardActions #startGuideBtn{
+    flex:1;
+    min-height:62px;
+    font-size:21px;
+    font-weight:700;
+}
+.wizardActions .wizardBackBtn{
+    flex:0 0 34%;
+    max-width:150px;
+}
+@media(max-width:700px){
+    .wizardStep{gap:11px;}
+    .wizardStep > p{font-size:23px;}
+    .typeBtn,.travelStyleBtn,.guideModeBtn{
+        min-height:66px;
+        padding:17px 12px;
+        font-size:20px;
+    }
+    .guideChoiceDescription{font-size:12px;}
+    .wizardActions button{font-size:19px;}
+}
+
+
+/* 初期メニュー：画面全体を使い、質問と選択肢を大きく見せる */
+#startPanel{
+    min-height:100vh;
+    min-height:100dvh;
+    justify-content:space-between;
+    gap:clamp(12px,3vh,28px);
+    padding:clamp(18px,4vh,36px) clamp(16px,5vw,32px) max(22px,env(safe-area-inset-bottom));
+}
+#startPanel h1{
+    flex:0 0 auto;
+    margin:4px 0 0;
+    font-size:clamp(28px,6vw,36px);
+}
+.wizardStep{
+    flex:1 1 auto;
+    width:100%;
+    max-width:680px;
+    justify-content:center;
+    gap:clamp(14px,2.8vh,26px);
+    padding:clamp(8px,2vh,20px) 0;
+}
+.wizardProgress{
+    align-self:center;
+    margin:0 0 clamp(2px,1vh,10px);
+    font-size:12px;
+}
+.wizardStep > p,
+.wizardStep > p:first-child{
+    width:100%;
+    margin:0 0 clamp(8px,2vh,20px);
+    font-size:clamp(32px,8vw,46px);
+    font-weight:800;
+    line-height:1.35;
+    letter-spacing:.02em;
+    text-align:center;
+}
+#travelPurposePrompt{
+    max-width:680px;
+}
+.typeBtn,.travelStyleBtn,.guideModeBtn{
+    width:100%;
+    max-width:640px;
+    min-height:clamp(76px,10vh,94px);
+    margin:0;
+    padding:20px 16px;
+    border-radius:16px;
+    font-size:clamp(23px,6vw,29px);
+    line-height:1.3;
+    font-weight:700;
+}
+#guideChoiceOptions{
+    width:100%;
+    max-width:640px;
+    gap:clamp(12px,2vh,20px);
+}
+.guideChoiceDescription{
+    max-width:640px;
+    margin:0;
+    font-size:12px;
+    line-height:1.3;
+}
+.wizardActions{
+    width:100%;
+    max-width:640px;
+    gap:14px;
+    margin-top:clamp(8px,2vh,18px);
+}
+.wizardActions button,
+.wizardActions #startGuideBtn{
+    min-height:clamp(68px,9vh,82px);
+    padding:16px 14px;
+    border-radius:15px;
+    font-size:clamp(22px,5.5vw,27px);
+    font-weight:800;
+}
+.wizardActions .wizardBackBtn{
+    flex-basis:30%;
+    max-width:190px;
+}
+.repeatLastSettingsBtn{
+    margin:0;
+    padding:10px 14px;
+    font-size:14px;
+}
+.menuUtilityBottom{
+    flex:0 0 auto;
+    margin-top:0;
+    padding-top:12px;
+}
+@media(max-width:700px){
+    #startPanel{
+        gap:12px;
+        padding:clamp(14px,3vh,26px) 18px max(20px,env(safe-area-inset-bottom));
+    }
+    #startPanel h1{font-size:clamp(27px,7vw,34px);}
+    .wizardStep{gap:clamp(12px,2.2vh,20px);}
+    .wizardStep > p,
+    .wizardStep > p:first-child{
+        font-size:clamp(32px,8.5vw,40px);
+        line-height:1.3;
+    }
+    .typeBtn,.travelStyleBtn,.guideModeBtn{
+        min-height:clamp(74px,9vh,86px);
+        padding:18px 12px;
+        font-size:clamp(22px,6.2vw,26px);
+    }
+    .wizardActions button,
+    .wizardActions #startGuideBtn{
+        min-height:68px;
+        font-size:clamp(20px,5.6vw,24px);
+    }
+    .guideChoiceDescription{font-size:11px;}
+}
+
+
+/* 初期メニュー：STEP 1 の質問文を他の選択ステップと同じ優先度で大きく表示
+   #travelPurposePrompt に付いている既存の高詳細度ルールを明示的に上書きする */
+#startPanel #travelPurposePrompt {
+    font-size: clamp(34px, 9vw, 44px);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: .02em;
+    margin: 0 0 clamp(8px, 2vh, 20px);
+}
+@media (max-width: 700px) {
+    #startPanel #travelPurposePrompt {
+        font-size: clamp(34px, 9vw, 42px);
+    }
 }

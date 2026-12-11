@@ -49,22 +49,27 @@ return data.map(spot => ({
 // 設定値
 // =========================
 
-// 移動スタイル別の接近・離脱判定距離
+// 案内方式と距離設定
+// moving: 歩きながら近くを案内（約100m）
+// explore: 周辺探索（徒歩300m／自転車1km）
+// drive: 従来のドライブ案内を維持
 const TRAVEL_MODES = {
   walk: { triggerDistance: 300, leaveDistance: 350 },
   bicycle: { triggerDistance: 1000, leaveDistance: 1200 },
   drive: { triggerDistance: 5000, leaveDistance: 5500 }
 };
+const MOVING_GUIDE_DISTANCE = 100;
+const MOVING_LEAVE_DISTANCE = 130;
+let guideMode = "moving";
 let selectedTravelMode = "walk";
-let triggerDistance = TRAVEL_MODES.walk.triggerDistance;
-let leaveDistance = TRAVEL_MODES.walk.leaveDistance;
+let triggerDistance = MOVING_GUIDE_DISTANCE;
+let leaveDistance = MOVING_LEAVE_DISTANCE;
 
-// 滞在必要時間
+// GPSの揺れを抑える短い滞在確認
 const STAY_TIME = 1 * 1000;
 
-// 案内クールタイム
-const GUIDE_COOLDOWN =
-  5 * 60 * 1000;
+// ドライブモードだけ従来のクールタイムを維持
+const GUIDE_COOLDOWN = 5 * 60 * 1000;
 
 
 // =========================
@@ -79,19 +84,24 @@ let currentSpot = null;
 // 接近開始時間
 let enterTime = null;
 
-// 最後に案内した時刻
+// ドライブモードのスポット別クールタイム
 const lastGuideTime = {};
 
-// 興味なしスポット
+// 利用者が「ほかをみる」を選んだスポット
 const ignoredSpots = new Set();
 
-// 訪問済みスポット
+// ドライブモードで「行ってみる」を選んだスポット
 const visitedSpots = new Set();
+
+// 歩きながら案内で、同一セッション中に一度紹介したスポット
+const shownSpots = new Set();
 
 // 明示的に保存したスポット（この端末・ブラウザ内）
 const SAVED_SPOTS_KEY = "tabitsuzuki_saved_spot_ids_v1";
 let savedSpotIds = new Set();
 let guideReturnScreen = "searchPanel";
+let nearbyExploreItems = [];
+let nearbyExploreIndex = 0;
 let navigationReturnScreen = "searchPanel";
 let spotMap = null;
 let spotMapMarkers = null;
@@ -131,20 +141,168 @@ let chatHistory = [];
 // =========================
 // ユーザータイプ
 // =========================
-// 移動スタイル選択
-document.querySelectorAll(".modeBtn").forEach(btn => {
-    btn.addEventListener("click", function () {
-        document.querySelectorAll(".modeBtn").forEach(b => b.classList.remove("selected"));
-        this.classList.add("selected");
-        selectedTravelMode = this.dataset.mode;
-        triggerDistance = TRAVEL_MODES[selectedTravelMode].triggerDistance;
-        leaveDistance = TRAVEL_MODES[selectedTravelMode].leaveDistance;
-        slider.value = triggerDistance;
-        distanceValue.textContent = triggerDistance;
-        currentSpot = null;
-        enterTime = null;
-        console.log("移動スタイル:", selectedTravelMode, "接近:", triggerDistance, "離脱:", leaveDistance);
+const LAST_MENU_SETTINGS_KEY = "tabitsuzuki_last_menu_settings_v1";
+let selectedTravelStyle = "walk";
+let walkGuideMode = "moving";
+
+function applyGuideMode() {
+    if (guideMode === "moving") {
+        selectedTravelMode = "walk";
+        triggerDistance = MOVING_GUIDE_DISTANCE;
+        leaveDistance = MOVING_LEAVE_DISTANCE;
+        document.getElementById("startGuideBtn").textContent = "▶ 歩きながら案内を始める";
+    } else if (guideMode === "explore") {
+        selectedTravelMode = selectedTravelStyle === "bicycle" ? "bicycle" : "walk";
+        const settings = TRAVEL_MODES[selectedTravelMode];
+        triggerDistance = settings.triggerDistance;
+        leaveDistance = settings.leaveDistance;
+        document.getElementById("startGuideBtn").textContent = "🗺 周辺の寄り道先を探す";
+    } else {
+        selectedTravelMode = "drive";
+        triggerDistance = TRAVEL_MODES.drive.triggerDistance;
+        leaveDistance = TRAVEL_MODES.drive.leaveDistance;
+        document.getElementById("startGuideBtn").textContent = "▶ ドライブガイドを始める";
+    }
+
+    slider.value = triggerDistance;
+    distanceValue.textContent = triggerDistance;
+    currentSpot = null;
+    enterTime = null;
+    console.log("案内方式:", guideMode, "移動:", selectedTravelMode, "距離:", triggerDistance);
+}
+
+function showWizardStep(step) {
+    [1, 2, 3].forEach(number => {
+        document.getElementById(`wizardStep${number}`).style.display =
+            number === step ? "flex" : "none";
     });
+    const startPanel = document.getElementById("startPanel");
+    startPanel.scrollTop = 0;
+}
+
+function renderGuideChoiceStep() {
+    const options = document.getElementById("guideChoiceOptions");
+    const prompt = document.getElementById("guideChoicePrompt");
+    const description = document.getElementById("guideChoiceDescription");
+
+    if (selectedTravelStyle === "walk") {
+        guideMode = walkGuideMode;
+        options.style.display = "flex";
+        prompt.textContent = "案内方法は？";
+        description.textContent = guideMode === "moving"
+            ? "近づいたスポットを自動案内（約100m）"
+            : "周辺から行き先を選ぶ（徒歩約300m）";
+    } else if (selectedTravelStyle === "bicycle") {
+        guideMode = "explore";
+        options.style.display = "none";
+        prompt.textContent = "自転車で周辺を探索";
+        description.textContent = "周辺約1kmから行き先を選べます";
+    } else {
+        guideMode = "drive";
+        options.style.display = "none";
+        prompt.textContent = "ドライブガイド";
+        description.textContent = "移動中にスポットを順番に紹介（約5km）";
+    }
+
+    document.querySelectorAll(".guideModeBtn").forEach(button => {
+        button.classList.toggle("selected", button.dataset.guideMode === guideMode);
+    });
+    applyGuideMode();
+}
+
+function saveLastMenuSettings() {
+    try {
+        localStorage.setItem(LAST_MENU_SETTINGS_KEY, JSON.stringify({
+            userType,
+            travelStyle: selectedTravelStyle,
+            guideMode: selectedTravelStyle === "walk" ? walkGuideMode : guideMode
+        }));
+        document.getElementById("repeatLastSettingsBtn").style.display = "block";
+    } catch (error) {
+        console.warn("前回の設定を保存できませんでした:", error);
+    }
+}
+
+function restoreLastMenuSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(LAST_MENU_SETTINGS_KEY) || "null");
+        if (!saved) return false;
+
+        const validPurpose = Array.from(document.querySelectorAll(".typeBtn"))
+            .some(button => button.dataset.type === saved.userType);
+        if (validPurpose) {
+            userType = saved.userType;
+            document.querySelectorAll(".typeBtn").forEach(button => {
+                button.classList.toggle("selected", button.dataset.type === userType);
+            });
+        }
+
+        if (["walk", "bicycle", "drive"].includes(saved.travelStyle)) {
+            selectedTravelStyle = saved.travelStyle;
+        }
+        document.querySelectorAll(".travelStyleBtn").forEach(button => {
+            button.classList.toggle("selected", button.dataset.travelStyle === selectedTravelStyle);
+        });
+
+        if (selectedTravelStyle === "walk") {
+            walkGuideMode = saved.guideMode === "explore" ? "explore" : "moving";
+            guideMode = walkGuideMode;
+        } else if (selectedTravelStyle === "bicycle") {
+            guideMode = "explore";
+        } else {
+            guideMode = "drive";
+        }
+
+        applyGuideMode();
+        return true;
+    } catch (error) {
+        console.warn("前回の設定を読み込めませんでした:", error);
+        return false;
+    }
+}
+
+document.getElementById("toWizardStep2Btn").addEventListener("click", () => {
+    showWizardStep(2);
+});
+
+document.getElementById("backToWizardStep1Btn").addEventListener("click", () => {
+    showWizardStep(1);
+});
+
+document.getElementById("toWizardStep3Btn").addEventListener("click", () => {
+    renderGuideChoiceStep();
+    showWizardStep(3);
+});
+
+document.getElementById("backToWizardStep2Btn").addEventListener("click", () => {
+    showWizardStep(2);
+});
+
+document.querySelectorAll(".travelStyleBtn").forEach(button => {
+    button.addEventListener("click", function () {
+        selectedTravelStyle = this.dataset.travelStyle;
+        document.querySelectorAll(".travelStyleBtn").forEach(item => {
+            item.classList.toggle("selected", item === this);
+        });
+    });
+});
+
+document.querySelectorAll(".guideModeBtn").forEach(button => {
+    button.addEventListener("click", function () {
+        if (selectedTravelStyle !== "walk") return;
+        guideMode = this.dataset.guideMode;
+        walkGuideMode = guideMode;
+        document.querySelectorAll(".guideModeBtn").forEach(item => {
+            item.classList.toggle("selected", item === this);
+        });
+        renderGuideChoiceStep();
+    });
+});
+
+document.getElementById("repeatLastSettingsBtn").addEventListener("click", () => {
+    if (restoreLastMenuSettings()) {
+        document.getElementById("startGuideBtn").click();
+    }
 });
 
 let userType = "グルメ";
@@ -177,8 +335,9 @@ slider.addEventListener(
   function () {
 
     triggerDistance = Number(slider.value);
-    const leaveBuffer = TRAVEL_MODES[selectedTravelMode].leaveDistance -
-        TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    const leaveBuffer = guideMode === "moving"
+        ? MOVING_LEAVE_DISTANCE - MOVING_GUIDE_DISTANCE
+        : TRAVEL_MODES[selectedTravelMode].leaveDistance - TRAVEL_MODES[selectedTravelMode].triggerDistance;
     leaveDistance = triggerDistance + leaveBuffer;
     distanceValue.textContent = triggerDistance;
 
@@ -187,6 +346,11 @@ slider.addEventListener(
 
 
 // =========================
+applyGuideMode();
+if (restoreLastMenuSettings()) {
+    document.getElementById("repeatLastSettingsBtn").style.display = "block";
+}
+
 // GPS監視開始
 // =========================
 
@@ -321,6 +485,8 @@ if (guideActive) {
       ignoredSpots.has(spot.id)
       ||
       visitedSpots.has(spot.id)
+      ||
+      (guideMode === "moving" && shownSpots.has(spot.id))
     ) {
       continue;
     }
@@ -394,23 +560,18 @@ if (guideActive) {
 
     if (stayMs >= STAY_TIME) {
 
-      const last =
-        lastGuideTime[nearest.id] || 0;
-
+      const last = lastGuideTime[nearest.id] || 0;
       const now = Date.now();
 
-      // クールタイム確認
-      if (
-        now - last >
-        GUIDE_COOLDOWN
-      ) {
+      // 歩きながら案内には時間・移動距離による待ち時間を設けない。
+      // ドライブモードは従来の5分クールタイムを維持する。
+      const canGuide = guideMode !== "drive" || now - last > GUIDE_COOLDOWN;
 
+      if (canGuide) {
         startGuide(nearest);
-
-        lastGuideTime[
-          nearest.id
-        ] = now;
-
+        if (guideMode === "drive") {
+          lastGuideTime[nearest.id] = now;
+        }
       }
 
     }
@@ -459,7 +620,11 @@ let currentGuideText = "";
 async function startGuide(spot){
 
     guideReturnScreen = "searchPanel";
+    if (guideMode === "moving") {
+        shownSpots.add(spot.id);
+    }
     guideActive = true;
+    guidePaused = false;
     currentSpot = spot;
 
     let guideText = "";
@@ -650,6 +815,10 @@ document
     `📍 ${spot.name} ▲`;
 
   updateSaveButton();
+  const ignoreButton = document.getElementById("ignoreBtn");
+  if (ignoreButton) {
+    ignoreButton.textContent = guideReturnScreen === "searchPanel" ? "❌ ほかをみる" : "一覧に戻る";
+  }
 }
 
 
@@ -669,27 +838,23 @@ document
 
     updateUsageLog();
 
-    const url =
-        `https://www.google.com/maps/dir/?api=1&destination=${currentSpot.lat},${currentSpot.lng}`;
-
-    visitedSpots.add(currentSpot.id);
+    const url = "https://www.google.com/maps/dir/?api=1&destination="
+        + currentSpot.lat + "," + currentSpot.lng;
 
     guidePaused = true;
 
-    guideActive = false;
-
-    document
-        .getElementById("guidePanel")
-        .style.display = "none";
-
-    document
-        .getElementById("searchMessage")
-        .textContent =
-        "Googleマップで目的地へ向かっています";
-
-    document
-        .getElementById("resumeScreen")
-        .style.display = "block";
+    if (guideMode === "drive") {
+        // ドライブは訪問済みに登録し、戻ったときも同じ施設詳細を表示したままにする。
+        // 詳細を閉じるまでは次の施設を自動表示せず、閉じた後に次の候補へ進む。
+        visitedSpots.add(currentSpot.id);
+        guideActive = true;
+        guidePaused = false;
+        document.getElementById("resumeScreen").style.display = "none";
+    } else {
+        // 徒歩の案内・周辺探索は、地図から戻っても同じ詳細を表示して保留する
+        guideActive = true;
+        document.getElementById("resumeScreen").style.display = "none";
+    }
 
     window.open(url, "_blank");
 
@@ -719,12 +884,14 @@ function closeGuide(){
 
   document.getElementById("guidePanel").style.display = "none";
   guideActive = false;
+  guidePaused = false;
   currentSpot = null;
   enterTime = null;
   spotInfoOpen = true;
 
   document.getElementById("spotMapScreen").style.display = "none";
   document.getElementById("savedSpotsScreen").style.display = "none";
+  document.getElementById("nearbyExploreScreen").style.display = "none";
 
   if (guideReturnScreen === "spotMapScreen") {
     document.getElementById("spotMapScreen").style.display = "block";
@@ -732,6 +899,8 @@ function closeGuide(){
   } else if (guideReturnScreen === "savedSpotsScreen") {
     document.getElementById("savedSpotsScreen").style.display = "block";
     renderSavedSpots();
+  } else if (guideReturnScreen === "nearbyExploreScreen") {
+    document.getElementById("nearbyExploreScreen").style.display = "block";
   } else if (guideReturnScreen === "startPanel") {
     document.getElementById("startPanel").style.display = "flex";
   } else {
@@ -1152,10 +1321,14 @@ async function finishExploration() {
         .getElementById("searchPanel")
         .style.display = "none";
 
-    // 開始画面へ
+    document.getElementById("nearbyExploreScreen").style.display = "none";
+
+    // 開始画面へ戻り、ガイダンスの最初の段階を表示する。
     document
         .getElementById("startPanel")
         .style.display = "";
+
+    showWizardStep(1);
 
     console.log(
         "探索を終了しました"
@@ -1547,15 +1720,39 @@ function updateSaveButton() {
     const button = document.getElementById("saveSpotBtn");
     if (!button || !currentSpot) return;
     const saved = savedSpotIds.has(String(currentSpot.id));
-    button.textContent = saved ? "★ あとで行く済み（解除）" : "☆ あとで行く";
+    const autoMovingGuide = guideReturnScreen === "searchPanel" && guideMode === "moving";
+    if (autoMovingGuide) {
+        button.textContent = saved ? "★ 保存済み・次へ" : "☆ あとで行く・次へ";
+    } else {
+        button.textContent = saved ? "★ あとで行く済み（解除）" : "☆ あとで行く";
+    }
     button.classList.toggle("saved", saved);
 }
+
+
 
 function toggleSavedSpot() {
     if (!currentSpot) return;
     updateLastActivity();
     const id = String(currentSpot.id);
     const wasSaved = savedSpotIds.has(id);
+    const autoMovingGuide = guideReturnScreen === "searchPanel" && guideMode === "moving";
+
+    if (autoMovingGuide) {
+        // 自動案内中の「あとで」は保存を確定し、次の候補へ進む操作とする。
+        if (!wasSaved) {
+            savedSpotIds.add(id);
+            if (!persistSavedSpotIds()) {
+                savedSpotIds.delete(id);
+                updateSaveButton();
+                return;
+            }
+        }
+        updateSaveButton();
+        closeGuide();
+        return;
+    }
+
     if (wasSaved) savedSpotIds.delete(id);
     else savedSpotIds.add(id);
 
@@ -1570,6 +1767,8 @@ function toggleSavedSpot() {
         renderSavedSpots();
     }
 }
+
+
 
 function renderSavedSpots() {
     const list = document.getElementById("savedSpotList");
@@ -1713,6 +1912,7 @@ async function openSpotGuide(spot, returnScreen) {
     document.getElementById("startPanel").style.display = "none";
     document.getElementById("spotMapScreen").style.display = "none";
     document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("nearbyExploreScreen").style.display = "none";
 
     let guideText = "";
     try {
@@ -1725,6 +1925,183 @@ async function openSpotGuide(spot, returnScreen) {
     showGuidePanel(guideText, spot);
 }
 
+function resetSessionSpotState() {
+    ignoredSpots.clear();
+    visitedSpots.clear();
+    shownSpots.clear();
+    Object.keys(lastGuideTime).forEach(id => delete lastGuideTime[id]);
+}
+
+async function startNearbyExploration() {
+    resetSessionSpotState();
+    guidePaused = false;
+    guideActive = false;
+    currentSpot = null;
+    enterTime = null;
+    usageStartLocationRecorded = false;
+
+    document.getElementById("startPanel").style.display = "none";
+    document.getElementById("searchPanel").style.display = "none";
+    document.getElementById("guidePanel").style.display = "none";
+    document.getElementById("resumeScreen").style.display = "none";
+    document.getElementById("spotMapScreen").style.display = "none";
+    document.getElementById("savedSpotsScreen").style.display = "none";
+    document.getElementById("nearbyExploreScreen").style.display = "block";
+    document.getElementById("nearbyExploreStatus").textContent = "現在地を取得しています...";
+
+    await startUsageLog();
+    updateLastActivity();
+    startInactivityMonitor();
+    searchNearbyExploration();
+}
+
+function searchNearbyExploration() {
+    updateLastActivity();
+    const status = document.getElementById("nearbyExploreStatus");
+    status.textContent = "現在地を取得しています...";
+    if (!navigator.geolocation) {
+        status.textContent = "この端末では位置情報を利用できません。";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            if (usageLogId !== null && usageStartedAt !== null) setUsageStartLocation(lat, lng);
+            renderNearbyExploration(lat, lng);
+        },
+        error => {
+            console.warn("周辺探索の位置情報を取得できません:", error);
+            status.textContent = "現在地を取得できませんでした。位置情報の利用を許可して、もう一度お試しください。";
+            document.getElementById("nearbyExploreList").replaceChildren();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
+function renderNearbyExploration(currentLat, currentLng) {
+    const radius = TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    const status = document.getElementById("nearbyExploreStatus");
+
+    nearbyExploreItems = spots
+        .filter(hasValidCoordinates)
+        .map(spot => ({
+            spot,
+            distance: getDistance(currentLat, currentLng, spot.lat, spot.lng)
+        }))
+        .filter(item => item.distance <= radius)
+        .sort((a, b) => a.distance - b.distance);
+
+    nearbyExploreIndex = 0;
+    status.textContent = nearbyExploreItems.length
+        ? "現在地から" + radius.toLocaleString() + "m以内のスポット " + nearbyExploreItems.length + "件です。候補は検索時点の位置を基準に表示しています。"
+        : "現在地から" + radius.toLocaleString() + "m以内に案内できるスポットはありません。";
+
+    renderNearbyExploreCard();
+}
+
+function renderNearbyExploreCard() {
+    const list = document.getElementById("nearbyExploreList");
+    list.replaceChildren();
+
+    const total = nearbyExploreItems.length;
+    if (!total) return;
+
+    const item = nearbyExploreItems[nearbyExploreIndex];
+    const spot = item.spot;
+
+    const pager = document.createElement("div");
+    pager.className = "nearbySpotPager";
+    pager.setAttribute("aria-live", "polite");
+    pager.textContent = (nearbyExploreIndex + 1) + " / " + total + "件";
+    list.appendChild(pager);
+
+    const card = document.createElement("article");
+    card.className = "nearbySpotCard";
+
+    if (spot.imageUrl) {
+        const image = document.createElement("img");
+        image.className = "nearbySpotImage";
+        image.src = spot.imageUrl;
+        image.alt = spot.name + "の写真";
+        image.loading = "lazy";
+        image.onerror = () => image.remove();
+        card.appendChild(image);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = spot.name;
+    card.appendChild(title);
+
+    const distanceText = document.createElement("p");
+    distanceText.className = "nearbySpotDistance";
+    distanceText.textContent = "現在地から約" + Math.round(item.distance) + "m";
+    card.appendChild(distanceText);
+
+    const description = spot.catchCopy || spot.topReason || "";
+    if (description) {
+        const summary = document.createElement("p");
+        summary.className = "nearbySpotSummary";
+        summary.textContent = description;
+        card.appendChild(summary);
+    }
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "nearbySpotOpenBtn";
+    openButton.textContent = "詳しく見る";
+    openButton.addEventListener("click", () => openSpotGuide(spot, "nearbyExploreScreen"));
+    card.appendChild(openButton);
+    list.appendChild(card);
+
+    const controls = document.createElement("div");
+    controls.className = "nearbySpotNavigation";
+
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.className = "nearbySpotNavBtn";
+    previousButton.textContent = "← 前へ";
+    previousButton.disabled = nearbyExploreIndex === 0;
+    previousButton.addEventListener("click", () => moveNearbyExploreCard(-1));
+
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.className = "nearbySpotNavBtn";
+    nextButton.textContent = "次へ →";
+    nextButton.disabled = nearbyExploreIndex === total - 1;
+    nextButton.addEventListener("click", () => moveNearbyExploreCard(1));
+
+    controls.append(previousButton, nextButton);
+    list.appendChild(controls);
+}
+
+function moveNearbyExploreCard(direction) {
+    const nextIndex = nearbyExploreIndex + direction;
+    if (nextIndex < 0 || nextIndex >= nearbyExploreItems.length) return;
+    nearbyExploreIndex = nextIndex;
+    renderNearbyExploreCard();
+}
+
+const nearbyExploreList = document.getElementById("nearbyExploreList");
+let nearbyExploreTouchStartX = null;
+
+nearbyExploreList.addEventListener("touchstart", event => {
+    if (event.target.closest("button")) {
+        nearbyExploreTouchStartX = null;
+        return;
+    }
+    nearbyExploreTouchStartX = event.changedTouches[0].clientX;
+}, { passive: true });
+
+nearbyExploreList.addEventListener("touchend", event => {
+    if (nearbyExploreTouchStartX === null) return;
+    const deltaX = event.changedTouches[0].clientX - nearbyExploreTouchStartX;
+    nearbyExploreTouchStartX = null;
+    if (Math.abs(deltaX) < 50) return;
+    moveNearbyExploreCard(deltaX < 0 ? 1 : -1);
+}, { passive: true });
+
 document.getElementById("openSpotMapBtn").addEventListener("click", showSpotMap);
 document.getElementById("refreshMapLocationBtn").addEventListener("click", showSpotMap);
 document.getElementById("closeSpotMapBtn").addEventListener("click", () => {
@@ -1732,6 +2109,8 @@ document.getElementById("closeSpotMapBtn").addEventListener("click", () => {
     document.getElementById("startPanel").style.display = "flex";
 });
 document.getElementById("openSavedSpotsBtn").addEventListener("click", showSavedSpots);
+document.getElementById("refreshNearbyExploreBtn").addEventListener("click", searchNearbyExploration);
+document.getElementById("closeNearbyExploreBtn").addEventListener("click", finishExploration);
 document.getElementById("closeSavedSpotsBtn").addEventListener("click", () => {
     document.getElementById("savedSpotsScreen").style.display = "none";
     document.getElementById("startPanel").style.display = "flex";
@@ -1877,9 +2256,17 @@ document
         );
 
         // =========================
+        saveLastMenuSettings();
+
+        // 周辺探索は開始時に一度だけ現在地を取得し、候補一覧を固定する。
+        if (guideMode === "explore") {
+            await startNearbyExploration();
+            return;
+        }
+
         // 新しい探索を開始
         // =========================
-
+        resetSessionSpotState();
         guidePaused = false;
         guideActive = false;
         currentSpot = null;
@@ -1893,6 +2280,7 @@ document
         document.getElementById("resumeScreen").style.display = "none";
         document.getElementById("spotMapScreen").style.display = "none";
         document.getElementById("savedSpotsScreen").style.display = "none";
+        document.getElementById("nearbyExploreScreen").style.display = "none";
         document.getElementById("searchMessage").textContent = "おすすめスポットを探しています";
 
         // 利用ログ開始
@@ -2078,6 +2466,13 @@ document
 // 言語選択
 // ===============================
 
+document.getElementById("languageToggleBtn").addEventListener("click", function () {
+    const selector = document.getElementById("languageSelect");
+    const isOpen = selector.style.display !== "none";
+    selector.style.display = isOpen ? "none" : "flex";
+    this.setAttribute("aria-expanded", String(!isOpen));
+});
+
 document
 .getElementById("japaneseBtn")
 .addEventListener("click", function () {
@@ -2094,6 +2489,8 @@ document
         .getElementById("englishBtn")
         .classList.remove("selected");
 
+    document.getElementById("languageSelect").style.display = "none";
+    document.getElementById("languageToggleBtn").setAttribute("aria-expanded", "false");
     console.log("言語：日本語");
 
 });
@@ -2115,6 +2512,8 @@ document
         .getElementById("japaneseBtn")
         .classList.remove("selected");
 
+    document.getElementById("languageSelect").style.display = "none";
+    document.getElementById("languageToggleBtn").setAttribute("aria-expanded", "false");
     console.log("言語：English");
 
 });

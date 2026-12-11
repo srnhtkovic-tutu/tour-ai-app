@@ -44,61 +44,56 @@
 <!-- 言語選択 -->
 <!-- ========================= -->
 
-<div id="languageSelect">
-
-    <p>Language / 言語</p>
-
-    <button
-        type="button"
-        id="japaneseBtn"
-        class="languageBtn selected"
-    >
-        🇯🇵 日本語
-    </button>
-
-    <button
-        type="button"
-        id="englishBtn"
-        class="languageBtn"
-    >
-        🇺🇸 English
-    </button>
-
+<div class="menuUtilityTop">
+    <button id="languageToggleBtn" class="menuIconBtn" type="button" aria-label="言語を選ぶ" title="言語を選ぶ" aria-expanded="false">🌐</button>
+</div>
+<div id="languageSelect" style="display:none;">
+    <button type="button" id="japaneseBtn" class="languageBtn selected">🇯🇵 日本語</button>
+    <button type="button" id="englishBtn" class="languageBtn">🇺🇸 English</button>
 </div>
 
-    <div id="travelModeSelect">
-        <p>移動スタイルを選んでください</p>
-        <button type="button" class="modeBtn selected" data-mode="walk">🚶 まちあるき</button>
-        <button type="button" class="modeBtn" data-mode="bicycle">🚴 ポタリング</button>
-        <button type="button" class="modeBtn" data-mode="drive">🚗 ドライブ</button>
+
+    <div id="wizardStep1" class="wizardStep">
+        <div class="wizardProgress">STEP 1 / 3</div>
+        <p id="travelPurposePrompt">今日は何を楽しみたいですか？</p>
+        <button class="typeBtn selected" data-type="グルメ">🍴 グルメ</button>
+        <button class="typeBtn" data-type="癒し・リラックス">🌿 癒し・リラックス</button>
+        <button class="typeBtn" data-type="歴史・文化探訪">🏯 歴史・文化探訪</button>
+        <button class="typeBtn" data-type="自然体験・アクティビティ">🌳 自然体験・アクティビティ</button>
+        <div class="wizardActions wizardActionsSingle"><button id="toWizardStep2Btn" type="button" class="wizardNextBtn">次へ</button></div>
     </div>
 
-    <p id="travelPurposePrompt">あなたの旅の目的を教えてください</p>
+    <div id="wizardStep2" class="wizardStep" style="display:none;">
+        <div class="wizardProgress">STEP 2 / 3</div>
+        <p>今日はどんなふうに移動しますか？</p>
+        <button type="button" class="travelStyleBtn selected" data-travel-style="walk">🚶 徒歩</button>
+        <button type="button" class="travelStyleBtn" data-travel-style="bicycle">🚴 自転車・ポタリング</button>
+        <button type="button" class="travelStyleBtn" data-travel-style="drive">🚗 車</button>
+        <div class="wizardActions">
+            <button id="backToWizardStep1Btn" type="button" class="wizardBackBtn">戻る</button>
+            <button id="toWizardStep3Btn" type="button" class="wizardNextBtn">次へ</button>
+        </div>
+    </div>
 
-    <button class="typeBtn selected" data-type="グルメ">
-        🍴 グルメ
-    </button>
+    <div id="wizardStep3" class="wizardStep" style="display:none;">
+        <div class="wizardProgress">STEP 3 / 3</div>
+        <p id="guideChoicePrompt">今日はどんな楽しみ方をしますか？</p>
+        <div id="guideChoiceOptions">
+            <button type="button" class="guideModeBtn selected" data-guide-mode="moving">🚶 歩きながら近くを案内</button>
+            <button type="button" class="guideModeBtn" data-guide-mode="explore">🗺 周辺の寄り道先を探す</button>
+        </div>
+        <p id="guideChoiceDescription" class="guideChoiceDescription"></p>
+        <div class="wizardActions">
+            <button id="backToWizardStep2Btn" type="button" class="wizardBackBtn">戻る</button>
+            <button id="startGuideBtn" type="button">▶ ガイド開始</button>
+        </div>
+    </div>
 
-    <button class="typeBtn" data-type="癒し・リラックス">
-        🌿 癒し・リラックス
-    </button>
-
-    <button class="typeBtn" data-type="歴史・文化探訪">
-        🏯 歴史・文化探訪
-    </button>
-
-    <button class="typeBtn" data-type="自然体験・アクティビティ">
-        🚴 自然体験・アクティビティ
-    </button>
-
-    <button id="startGuideBtn">
-
-        ▶ ガイド開始
-
-    </button>
-
-    <button id="openSpotMapBtn" class="menuFeatureBtn">🗺 スポットマップ</button>
-    <button id="openSavedSpotsBtn" class="menuFeatureBtn">★ あとで行く</button>
+    <button id="repeatLastSettingsBtn" type="button" class="repeatLastSettingsBtn" style="display:none;">前回の設定で始める</button>
+    <div class="menuUtilityBottom" aria-label="その他の機能">
+        <button id="openSpotMapBtn" class="menuIconBtn" type="button" aria-label="スポットマップ" title="スポットマップ">🗺️</button>
+        <button id="openSavedSpotsBtn" class="menuIconBtn" type="button" aria-label="あとで行く" title="あとで行く">★</button>
+    </div>
 
 </div>
 
@@ -184,6 +179,17 @@
         メニューに戻る
     </button>
 
+</div>
+
+<!-- ========================= -->
+<!-- 周辺探索モード -->
+<!-- ========================= -->
+<div id="nearbyExploreScreen" class="featureScreen" style="display:none;">
+    <h2>🗺 周辺の寄り道先</h2>
+    <p id="nearbyExploreStatus">現在地を取得しています...</p>
+    <div id="nearbyExploreList"></div>
+    <button id="refreshNearbyExploreBtn" type="button">📍 現在地で再検索</button>
+    <button id="closeNearbyExploreBtn" type="button">メニューに戻る</button>
 </div>
 
 <!-- ========================= -->

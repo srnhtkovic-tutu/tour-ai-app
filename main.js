@@ -218,6 +218,7 @@ function saveLastMenuSettings() {
             travelStyle: selectedTravelStyle,
             guideMode: selectedTravelStyle === "walk" ? walkGuideMode : guideMode
         }));
+        document.getElementById("repeatLastSettingsBtn").style.display = "block";
     } catch (error) {
         console.warn("前回の設定を保存できませんでした:", error);
     }
@@ -347,9 +348,8 @@ slider.addEventListener(
 
 // =========================
 applyGuideMode();
-if (localStorage.getItem(LAST_MENU_SETTINGS_KEY)) {
+if (restoreLastMenuSettings()) {
     document.getElementById("repeatLastSettingsBtn").style.display = "block";
-    restoreLastMenuSettings();
 }
 
 // GPS監視開始

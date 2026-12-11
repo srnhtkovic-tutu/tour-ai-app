@@ -957,6 +957,7 @@ button{
 }
 
 .wizardActions #startGuideBtn {
+    width: auto;
     max-width: none;
     padding: 18px 10px;
     font-size: 22px;

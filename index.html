@@ -44,40 +44,27 @@
 <!-- 言語選択 -->
 <!-- ========================= -->
 
-<div id="languageSelect">
-
-    <p>Language / 言語</p>
-
-    <button
-        type="button"
-        id="japaneseBtn"
-        class="languageBtn selected"
-    >
-        🇯🇵 日本語
-    </button>
-
-    <button
-        type="button"
-        id="englishBtn"
-        class="languageBtn"
-    >
-        🇺🇸 English
-    </button>
-
+<div class="menuUtilityTop">
+    <button id="languageToggleBtn" class="menuIconBtn" type="button" aria-label="言語を選ぶ" title="言語を選ぶ" aria-expanded="false">🌐</button>
+</div>
+<div id="languageSelect" style="display:none;">
+    <button type="button" id="japaneseBtn" class="languageBtn selected">🇯🇵 日本語</button>
+    <button type="button" id="englishBtn" class="languageBtn">🇺🇸 English</button>
 </div>
 
-    <button id="repeatLastSettingsBtn" type="button" class="repeatLastSettingsBtn" style="display:none;">前回と同じ設定で始める</button>
 
     <div id="wizardStep1" class="wizardStep">
+        <div class="wizardProgress">STEP 1 / 3</div>
         <p id="travelPurposePrompt">今日は何を楽しみたいですか？</p>
         <button class="typeBtn selected" data-type="グルメ">🍴 グルメ</button>
         <button class="typeBtn" data-type="癒し・リラックス">🌿 癒し・リラックス</button>
         <button class="typeBtn" data-type="歴史・文化探訪">🏯 歴史・文化探訪</button>
         <button class="typeBtn" data-type="自然体験・アクティビティ">🌳 自然体験・アクティビティ</button>
-        <button id="toWizardStep2Btn" type="button" class="wizardNextBtn">次へ</button>
+        <div class="wizardActions wizardActionsSingle"><button id="toWizardStep2Btn" type="button" class="wizardNextBtn">次へ</button></div>
     </div>
 
     <div id="wizardStep2" class="wizardStep" style="display:none;">
+        <div class="wizardProgress">STEP 2 / 3</div>
         <p>今日はどんなふうに移動しますか？</p>
         <button type="button" class="travelStyleBtn selected" data-travel-style="walk">🚶 徒歩</button>
         <button type="button" class="travelStyleBtn" data-travel-style="bicycle">🚴 自転車・ポタリング</button>
@@ -89,6 +76,7 @@
     </div>
 
     <div id="wizardStep3" class="wizardStep" style="display:none;">
+        <div class="wizardProgress">STEP 3 / 3</div>
         <p id="guideChoicePrompt">今日はどんな楽しみ方をしますか？</p>
         <div id="guideChoiceOptions">
             <button type="button" class="guideModeBtn selected" data-guide-mode="moving">🚶 歩きながら近くを案内</button>
@@ -101,8 +89,11 @@
         </div>
     </div>
 
-    <button id="openSpotMapBtn" class="menuFeatureBtn">🗺 スポットマップ</button>
-    <button id="openSavedSpotsBtn" class="menuFeatureBtn">★ あとで行く</button>
+    <button id="repeatLastSettingsBtn" type="button" class="repeatLastSettingsBtn" style="display:none;">前回の設定で始める</button>
+    <div class="menuUtilityBottom" aria-label="その他の機能">
+        <button id="openSpotMapBtn" class="menuIconBtn" type="button" aria-label="スポットマップ" title="スポットマップ">🗺️</button>
+        <button id="openSavedSpotsBtn" class="menuIconBtn" type="button" aria-label="あとで行く" title="あとで行く">★</button>
+    </div>
 
 </div>
 

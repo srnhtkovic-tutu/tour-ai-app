@@ -2466,6 +2466,13 @@ document
 // 言語選択
 // ===============================
 
+document.getElementById("languageToggleBtn").addEventListener("click", function () {
+    const selector = document.getElementById("languageSelect");
+    const isOpen = selector.style.display !== "none";
+    selector.style.display = isOpen ? "none" : "flex";
+    this.setAttribute("aria-expanded", String(!isOpen));
+});
+
 document
 .getElementById("japaneseBtn")
 .addEventListener("click", function () {
@@ -2482,6 +2489,8 @@ document
         .getElementById("englishBtn")
         .classList.remove("selected");
 
+    document.getElementById("languageSelect").style.display = "none";
+    document.getElementById("languageToggleBtn").setAttribute("aria-expanded", "false");
     console.log("言語：日本語");
 
 });
@@ -2503,6 +2512,8 @@ document
         .getElementById("japaneseBtn")
         .classList.remove("selected");
 
+    document.getElementById("languageSelect").style.display = "none";
+    document.getElementById("languageToggleBtn").setAttribute("aria-expanded", "false");
     console.log("言語：English");
 
 });

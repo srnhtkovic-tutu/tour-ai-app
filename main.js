@@ -142,28 +142,27 @@ let chatHistory = [];
 // =========================
 // ユーザータイプ
 // =========================
-function applyGuideMode() {
-    const exploreTravelSelect = document.getElementById("exploreTravelModeSelect");
+const LAST_MENU_SETTINGS_KEY = "tabitsuzuki_last_menu_settings_v1";
+let selectedTravelStyle = "walk";
+let walkGuideMode = "moving";
 
+function applyGuideMode() {
     if (guideMode === "moving") {
         selectedTravelMode = "walk";
         triggerDistance = MOVING_GUIDE_DISTANCE;
         leaveDistance = MOVING_LEAVE_DISTANCE;
-        exploreTravelSelect.style.display = "none";
-        document.getElementById("startGuideBtn").textContent = "▶ ガイド開始";
+        document.getElementById("startGuideBtn").textContent = "▶ 歩きながら案内を始める";
     } else if (guideMode === "explore") {
-        selectedTravelMode = exploreTravelMode;
+        selectedTravelMode = selectedTravelStyle === "bicycle" ? "bicycle" : "walk";
         const settings = TRAVEL_MODES[selectedTravelMode];
         triggerDistance = settings.triggerDistance;
         leaveDistance = settings.leaveDistance;
-        exploreTravelSelect.style.display = "block";
         document.getElementById("startGuideBtn").textContent = "🗺 周辺の寄り道先を探す";
     } else {
         selectedTravelMode = "drive";
         triggerDistance = TRAVEL_MODES.drive.triggerDistance;
         leaveDistance = TRAVEL_MODES.drive.leaveDistance;
-        exploreTravelSelect.style.display = "none";
-        document.getElementById("startGuideBtn").textContent = "▶ ドライブガイド開始";
+        document.getElementById("startGuideBtn").textContent = "▶ ドライブガイドを始める";
     }
 
     slider.value = triggerDistance;
@@ -173,23 +172,137 @@ function applyGuideMode() {
     console.log("案内方式:", guideMode, "移動:", selectedTravelMode, "距離:", triggerDistance);
 }
 
-document.querySelectorAll(".guideModeBtn").forEach(btn => {
-    btn.addEventListener("click", function () {
-        document.querySelectorAll(".guideModeBtn").forEach(b => b.classList.remove("selected"));
-        this.classList.add("selected");
-        guideMode = this.dataset.guideMode;
+function showWizardStep(step) {
+    [1, 2, 3].forEach(number => {
+        document.getElementById(`wizardStep${number}`).style.display =
+            number === step ? "flex" : "none";
+    });
+    const startPanel = document.getElementById("startPanel");
+    startPanel.scrollTop = 0;
+}
+
+function renderGuideChoiceStep() {
+    const options = document.getElementById("guideChoiceOptions");
+    const prompt = document.getElementById("guideChoicePrompt");
+    const description = document.getElementById("guideChoiceDescription");
+
+    if (selectedTravelStyle === "walk") {
+        guideMode = walkGuideMode;
+        options.style.display = "block";
+        prompt.textContent = "歩くときは、どんな案内がよいですか？";
+        description.textContent = guideMode === "moving"
+            ? "歩いているとき、近づいたスポットを自動で紹介します（約100m）。"
+            : "近くのスポットをカードやマップで見比べて、自分で行き先を選べます（徒歩300m）。";
+    } else if (selectedTravelStyle === "bicycle") {
+        guideMode = "explore";
+        options.style.display = "none";
+        prompt.textContent = "自転車で寄り道先を探しましょう";
+        description.textContent = "現在地の周辺約1kmにあるスポットを探し、気になる場所を自分で選べます。";
+    } else {
+        guideMode = "drive";
+        options.style.display = "none";
+        prompt.textContent = "ドライブで次の立ち寄り先を探しましょう";
+        description.textContent = "移動中に近くのスポットを順番に紹介します（案内開始の目安は約5km）。";
+    }
+
+    document.querySelectorAll(".guideModeBtn").forEach(button => {
+        button.classList.toggle("selected", button.dataset.guideMode === guideMode);
+    });
+    applyGuideMode();
+}
+
+function saveLastMenuSettings() {
+    try {
+        localStorage.setItem(LAST_MENU_SETTINGS_KEY, JSON.stringify({
+            userType,
+            travelStyle: selectedTravelStyle,
+            guideMode: selectedTravelStyle === "walk" ? walkGuideMode : guideMode
+        }));
+    } catch (error) {
+        console.warn("前回の設定を保存できませんでした:", error);
+    }
+}
+
+function restoreLastMenuSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(LAST_MENU_SETTINGS_KEY) || "null");
+        if (!saved) return false;
+
+        const validPurpose = Array.from(document.querySelectorAll(".typeBtn"))
+            .some(button => button.dataset.type === saved.userType);
+        if (validPurpose) {
+            userType = saved.userType;
+            document.querySelectorAll(".typeBtn").forEach(button => {
+                button.classList.toggle("selected", button.dataset.type === userType);
+            });
+        }
+
+        if (["walk", "bicycle", "drive"].includes(saved.travelStyle)) {
+            selectedTravelStyle = saved.travelStyle;
+        }
+        document.querySelectorAll(".travelStyleBtn").forEach(button => {
+            button.classList.toggle("selected", button.dataset.travelStyle === selectedTravelStyle);
+        });
+
+        if (selectedTravelStyle === "walk") {
+            walkGuideMode = saved.guideMode === "explore" ? "explore" : "moving";
+            guideMode = walkGuideMode;
+        } else if (selectedTravelStyle === "bicycle") {
+            guideMode = "explore";
+        } else {
+            guideMode = "drive";
+        }
+
         applyGuideMode();
+        return true;
+    } catch (error) {
+        console.warn("前回の設定を読み込めませんでした:", error);
+        return false;
+    }
+}
+
+document.getElementById("toWizardStep2Btn").addEventListener("click", () => {
+    showWizardStep(2);
+});
+
+document.getElementById("backToWizardStep1Btn").addEventListener("click", () => {
+    showWizardStep(1);
+});
+
+document.getElementById("toWizardStep3Btn").addEventListener("click", () => {
+    renderGuideChoiceStep();
+    showWizardStep(3);
+});
+
+document.getElementById("backToWizardStep2Btn").addEventListener("click", () => {
+    showWizardStep(2);
+});
+
+document.querySelectorAll(".travelStyleBtn").forEach(button => {
+    button.addEventListener("click", function () {
+        selectedTravelStyle = this.dataset.travelStyle;
+        document.querySelectorAll(".travelStyleBtn").forEach(item => {
+            item.classList.toggle("selected", item === this);
+        });
     });
 });
 
-document.querySelectorAll(".exploreTravelModeBtn").forEach(btn => {
-    btn.addEventListener("click", function () {
-        document.querySelectorAll(".exploreTravelModeBtn").forEach(b => b.classList.remove("selected"));
-        this.classList.add("selected");
-        exploreTravelMode = this.dataset.mode;
-        selectedTravelMode = exploreTravelMode;
-        applyGuideMode();
+document.querySelectorAll(".guideModeBtn").forEach(button => {
+    button.addEventListener("click", function () {
+        if (selectedTravelStyle !== "walk") return;
+        guideMode = this.dataset.guideMode;
+        walkGuideMode = guideMode;
+        document.querySelectorAll(".guideModeBtn").forEach(item => {
+            item.classList.toggle("selected", item === this);
+        });
+        renderGuideChoiceStep();
     });
+});
+
+document.getElementById("repeatLastSettingsBtn").addEventListener("click", () => {
+    if (restoreLastMenuSettings()) {
+        document.getElementById("startGuideBtn").click();
+    }
 });
 
 let userType = "グルメ";
@@ -234,6 +347,10 @@ slider.addEventListener(
 
 // =========================
 applyGuideMode();
+if (localStorage.getItem(LAST_MENU_SETTINGS_KEY)) {
+    document.getElementById("repeatLastSettingsBtn").style.display = "block";
+    restoreLastMenuSettings();
+}
 
 // GPS監視開始
 // =========================
@@ -2138,6 +2255,8 @@ document
         );
 
         // =========================
+        saveLastMenuSettings();
+
         // 周辺探索は開始時に一度だけ現在地を取得し、候補一覧を固定する。
         if (guideMode === "explore") {
             await startNearbyExploration();

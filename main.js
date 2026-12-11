@@ -187,21 +187,21 @@ function renderGuideChoiceStep() {
 
     if (selectedTravelStyle === "walk") {
         guideMode = walkGuideMode;
-        options.style.display = "block";
-        prompt.textContent = "歩くときは、どんな案内がよいですか？";
+        options.style.display = "flex";
+        prompt.textContent = "案内方法は？";
         description.textContent = guideMode === "moving"
-            ? "歩いているとき、近づいたスポットを自動で紹介します（約100m）。"
-            : "近くのスポットをカードやマップで見比べて、自分で行き先を選べます（徒歩300m）。";
+            ? "近づいたスポットを自動案内（約100m）"
+            : "周辺から行き先を選ぶ（徒歩約300m）";
     } else if (selectedTravelStyle === "bicycle") {
         guideMode = "explore";
         options.style.display = "none";
-        prompt.textContent = "自転車で寄り道先を探しましょう";
-        description.textContent = "現在地の周辺約1kmにあるスポットを探し、気になる場所を自分で選べます。";
+        prompt.textContent = "自転車で周辺を探索";
+        description.textContent = "周辺約1kmから行き先を選べます";
     } else {
         guideMode = "drive";
         options.style.display = "none";
-        prompt.textContent = "ドライブで次の立ち寄り先を探しましょう";
-        description.textContent = "移動中に近くのスポットを順番に紹介します（案内開始の目安は約5km）。";
+        prompt.textContent = "ドライブガイド";
+        description.textContent = "移動中にスポットを順番に紹介（約5km）";
     }
 
     document.querySelectorAll(".guideModeBtn").forEach(button => {

@@ -45,7 +45,7 @@
 <!-- ========================= -->
 
 <div class="menuUtilityTop">
-    <button id="languageToggleBtn" class="menuIconBtn" type="button" aria-label="言語を選ぶ" title="言語を選ぶ" aria-expanded="false">🌐</button>
+    <button id="languageToggleBtn" class="menuIconBtn languageIconBtn" type="button" aria-label="言語を選ぶ" title="言語を選ぶ" aria-expanded="false"><span class="utilityIcon" aria-hidden="true">🌐</span><span class="utilityLabel">言語</span></button>
 </div>
 <div id="languageSelect" style="display:none;">
     <button type="button" id="japaneseBtn" class="languageBtn selected">🇯🇵 日本語</button>
@@ -66,9 +66,9 @@
     <div id="wizardStep2" class="wizardStep" style="display:none;">
         <div class="wizardProgress">STEP 2 / 3</div>
         <p>今日はどんなふうに移動しますか？</p>
-        <button type="button" class="travelStyleBtn selected" data-travel-style="walk">🚶 徒歩</button>
-        <button type="button" class="travelStyleBtn" data-travel-style="bicycle">🚴 自転車・ポタリング</button>
-        <button type="button" class="travelStyleBtn" data-travel-style="drive">🚗 車</button>
+        <button type="button" class="travelStyleBtn selected" data-travel-style="walk"><span class="wizardOptionIcon" aria-hidden="true">🚶</span><span>徒歩</span></button>
+        <button type="button" class="travelStyleBtn" data-travel-style="bicycle"><span class="wizardOptionIcon" aria-hidden="true">🚴</span><span>自転車・ポタリング</span></button>
+        <button type="button" class="travelStyleBtn" data-travel-style="drive"><span class="wizardOptionIcon" aria-hidden="true">🚗</span><span>車</span></button>
         <div class="wizardActions">
             <button id="backToWizardStep1Btn" type="button" class="wizardBackBtn">戻る</button>
             <button id="toWizardStep3Btn" type="button" class="wizardNextBtn">次へ</button>
@@ -79,8 +79,8 @@
         <div class="wizardProgress">STEP 3 / 3</div>
         <p id="guideChoicePrompt">今日はどんな楽しみ方をしますか？</p>
         <div id="guideChoiceOptions">
-            <button type="button" class="guideModeBtn selected" data-guide-mode="moving">🚶 歩きながら近くを案内</button>
-            <button type="button" class="guideModeBtn" data-guide-mode="explore">🗺 周辺の寄り道先を探す</button>
+            <button type="button" class="guideModeBtn selected" data-guide-mode="moving"><span class="wizardOptionIcon" aria-hidden="true">🚶</span><span>歩きながら近くを案内</span></button>
+            <button type="button" class="guideModeBtn" data-guide-mode="explore"><span class="wizardOptionIcon" aria-hidden="true">🗺️</span><span>マップで寄り道先を探す</span></button>
         </div>
         <p id="guideChoiceDescription" class="guideChoiceDescription"></p>
         <div class="wizardActions">
@@ -91,8 +91,8 @@
 
     <button id="repeatLastSettingsBtn" type="button" class="repeatLastSettingsBtn" style="display:none;">前回の設定で始める</button>
     <div class="menuUtilityBottom" aria-label="その他の機能">
-        <button id="openSpotMapBtn" class="menuIconBtn" type="button" aria-label="スポットマップ" title="スポットマップ">🗺️</button>
-        <button id="openSavedSpotsBtn" class="menuIconBtn" type="button" aria-label="あとで行く" title="あとで行く">★</button>
+        <button id="openSpotMapBtn" class="menuIconBtn utilityTileBtn" type="button" aria-label="スポットマップ" title="スポットマップ"><span class="utilityIcon" aria-hidden="true">🗺️</span><span class="utilityLabel">マップ</span></button>
+        <button id="openSavedSpotsBtn" class="menuIconBtn utilityTileBtn" type="button" aria-label="あとで行く" title="あとで行く"><span class="utilityIcon" aria-hidden="true">★</span><span class="utilityLabel">あとで行く</span></button>
     </div>
 
 </div>

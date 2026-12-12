@@ -2162,3 +2162,19 @@ body > div:not(#startPanel) button {
         min-height: 240px;
     }
 }
+
+
+/* 2026-12-13：メイン画面タイトルを中央揃え、バージョン表記を小さく */
+#appTitle {
+    width: 100%;
+    text-align: center;
+    line-height: 1.25;
+}
+#appTitle .appTitleName {
+    font-size: 1em;
+}
+#appTitle .appTitleVersion {
+    font-size: 0.58em;
+    font-weight: normal;
+    vertical-align: baseline;
+}

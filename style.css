@@ -1869,3 +1869,16 @@ button{
 #startPanel .menuBottomControls .wizardActions {
     display: none !important;
 }
+
+
+/* 2026-12-13 微調整：言語設定を左上に配置 */
+#startPanel .menuUtilityTop {
+    top: 12px;
+    left: 14px;
+    right: auto;
+}
+#startPanel #languageSelect {
+    top: 68px;
+    left: 14px;
+    right: auto;
+}

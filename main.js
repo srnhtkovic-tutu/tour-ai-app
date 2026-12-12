@@ -175,6 +175,8 @@ function showWizardStep(step) {
     [1, 2, 3].forEach(number => {
         document.getElementById(`wizardStep${number}`).style.display =
             number === step ? "flex" : "none";
+        const actions = document.getElementById(`wizardActionsStep${number}`);
+        if (actions) actions.style.display = number === step ? "flex" : "none";
     });
     const startPanel = document.getElementById("startPanel");
     startPanel.scrollTop = 0;

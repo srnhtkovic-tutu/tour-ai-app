@@ -1412,7 +1412,7 @@ button{
     padding: 24px 14px max(15px, env(safe-area-inset-bottom));
 }
 #startPanel h1 {
-    font-size: 30px;
+    font-size: 27px;
     line-height: 1.2;
     padding: 0 30px;
 }
@@ -1422,11 +1422,11 @@ button{
     padding: 14px 0;
 }
 #startPanel .wizardProgress {
-    font-size: 15px;
+    font-size: 13.5px;
 }
 #startPanel .wizardStep > p:not(.guideChoiceDescription),
 #startPanel #travelPurposePrompt {
-    font-size: 45px;
+    font-size: 40.5px;
     line-height: 1.3;
     margin-bottom: 10px;
 }
@@ -1438,12 +1438,12 @@ button{
     padding: 19px 11px;
     gap: 12px;
     border-radius: 14px;
-    font-size: 33px;
+    font-size: 29.7px;
     line-height: 1.25;
 }
 #startPanel .guideChoiceDescription {
     max-width: 100%;
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1.4;
     margin: 5px 0;
 }
@@ -1461,7 +1461,7 @@ button{
     min-height: 102px;
     padding: 17px 10px;
     border-radius: 13px;
-    font-size: 30px;
+    font-size: 27px;
 }
 #startPanel .menuUtilityTop {
     top: 6px;
@@ -1472,10 +1472,10 @@ button{
     min-width: 66px;
     height: 60px;
     border-radius: 13px;
-    font-size: 30px;
+    font-size: 27px;
 }
 #startPanel .menuUtilityTop .languageIconBtn .utilityLabel {
-    font-size: 15px;
+    font-size: 13.5px;
 }
 #startPanel #languageSelect {
     top: 69px;
@@ -1486,12 +1486,12 @@ button{
 #startPanel #languageSelect .languageBtn {
     min-width: 120px;
     padding: 11px;
-    font-size: 24px;
+    font-size: 21.6px;
 }
 #startPanel .repeatLastSettingsBtn {
     max-width: 100%;
     padding: 10px;
-    font-size: 21px;
+    font-size: 18.9px;
 }
 #startPanel .menuUtilityBottom {
     gap: 24px;
@@ -1503,13 +1503,13 @@ button{
     height: 102px;
     gap: 5px;
     border-radius: 14px;
-    font-size: 20px;
+    font-size: 18px;
 }
 #startPanel .utilityTileBtn .utilityIcon {
-    font-size: 44px;
+    font-size: 39.6px;
 }
 #startPanel .utilityTileBtn .utilityLabel {
-    font-size: 20px;
+    font-size: 18px;
 }
 
 @media (max-width: 700px) {
@@ -1518,7 +1518,7 @@ button{
         padding: 19px 9px max(13px, env(safe-area-inset-bottom));
     }
     #startPanel h1 {
-        font-size: 24px;
+        font-size: 21.6px;
         padding: 0 27px;
     }
     #startPanel .wizardStep {
@@ -1526,21 +1526,21 @@ button{
     }
     #startPanel .wizardStep > p:not(.guideChoiceDescription),
     #startPanel #travelPurposePrompt {
-        font-size: 36px;
+        font-size: 32.4px;
     }
     #startPanel .typeBtn,
     #startPanel .travelStyleBtn,
     #startPanel .guideModeBtn {
         min-height: 96px;
-        font-size: 27px;
+        font-size: 24.3px;
     }
     #startPanel .guideChoiceDescription {
-        font-size: 17px;
+        font-size: 15.3px;
     }
     #startPanel .wizardActions button,
     #startPanel .wizardActions #startGuideBtn {
         min-height: 84px;
-        font-size: 25px;
+        font-size: 22.5px;
     }
     #startPanel .menuUtilityBottom .utilityTileBtn {
         width: 108px;
@@ -1548,9 +1548,9 @@ button{
         height: 90px;
     }
     #startPanel .utilityTileBtn .utilityIcon {
-        font-size: 36px;
+        font-size: 32.4px;
     }
     #startPanel .utilityTileBtn .utilityLabel {
-        font-size: 17px;
+        font-size: 15.3px;
     }
 }

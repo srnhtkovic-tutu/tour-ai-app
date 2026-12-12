@@ -1400,458 +1400,24 @@ button{
 
 
 /* ===========================
-   2026-12-13 文字・操作部を約5倍にする極端な視認性テスト
-   利用者の「虫眼鏡が必要なほど小さい」という指摘を受けた暫定設定。
-   画面内に収まらない場合は縦スクロールできるようにする。
+   初期ガイダンス画面：視認性調整（統合版）
+   5倍・3倍・2倍の試験用上書きを削除し、1.5倍設定を単一化
+   既存の機能・画面遷移には変更を加えない
 =========================== */
+
 #startPanel {
     overflow-y: auto;
     justify-content: flex-start;
-    gap: 42px;
-    padding: 80px 28px max(48px, env(safe-area-inset-bottom));
-}
-#startPanel h1 {
-    font-size: 100px;
-    line-height: 1.2;
-    padding: 0 100px;
-}
-#startPanel .wizardStep {
-    flex: 0 0 auto;
-    gap: 48px;
-    max-width: 100%;
-    padding: 48px 0;
-}
-#startPanel .wizardProgress {
-    font-size: 50px;
-    letter-spacing: .08em;
-}
-#startPanel .wizardStep > p:not(.guideChoiceDescription),
-#startPanel #travelPurposePrompt {
-    font-size: 150px;
-    line-height: 1.25;
-    margin: 0 0 32px;
-}
-#startPanel .typeBtn,
-#startPanel .travelStyleBtn,
-#startPanel .guideModeBtn {
-    max-width: 100%;
-    min-height: 380px;
-    padding: 64px 36px;
-    gap: 40px;
-    border-radius: 48px;
-    font-size: 110px;
-    line-height: 1.25;
-}
-#startPanel .wizardOptionIcon {
-    font-size: 1.4em;
-}
-#startPanel .guideChoiceDescription {
-    max-width: 100%;
-    font-size: 65px;
-    line-height: 1.35;
-    margin: 16px 0;
-}
-#startPanel #guideChoiceOptions {
-    max-width: 100%;
-    gap: 48px;
-}
-#startPanel .wizardActions {
-    max-width: 100%;
-    gap: 36px;
-    margin-top: 40px;
-}
-#startPanel .wizardActions button,
-#startPanel .wizardActions #startGuideBtn {
-    min-height: 340px;
-    padding: 56px 32px;
-    border-radius: 44px;
-    font-size: 100px;
-    line-height: 1.2;
-}
-#startPanel .wizardActions .wizardBackBtn {
-    flex-basis: 30%;
-    max-width: none;
-}
-#startPanel .menuUtilityTop {
-    top: 20px;
-    right: 120px;
-}
-#startPanel .menuUtilityTop .languageIconBtn {
-    width: 220px;
-    min-width: 220px;
-    height: 200px;
-    border-radius: 44px;
-    font-size: 100px;
-}
-#startPanel .menuUtilityTop .languageIconBtn .utilityLabel {
-    font-size: 50px;
-}
-#startPanel #languageSelect {
-    top: 230px;
-    right: 120px;
-    gap: 24px;
-    padding: 24px;
-}
-#startPanel #languageSelect .languageBtn {
-    min-width: 400px;
-    padding: 36px;
-    font-size: 80px;
-}
-#startPanel .repeatLastSettingsBtn {
-    max-width: 100%;
-    padding: 32px;
-    font-size: 70px;
-}
-#startPanel .menuUtilityBottom {
-    gap: 80px;
-    padding-top: 48px;
-}
-#startPanel .menuUtilityBottom .utilityTileBtn {
-    width: 440px;
-    min-width: 440px;
-    height: 340px;
-    gap: 18px;
-    border-radius: 48px;
-    font-size: 65px;
-}
-#startPanel .utilityTileBtn .utilityIcon {
-    font-size: 145px;
-}
-#startPanel .utilityTileBtn .utilityLabel {
-    font-size: 65px;
-}
-@media (max-width: 700px) {
-    #startPanel {
-        gap: 36px;
-        padding: 64px 24px max(44px, env(safe-area-inset-bottom));
-    }
-    #startPanel h1 {
-        font-size: 80px;
-        padding: 0 90px;
-    }
-    #startPanel .wizardStep {
-        gap: 40px;
-    }
-    #startPanel .wizardStep > p:not(.guideChoiceDescription),
-    #startPanel #travelPurposePrompt {
-        font-size: 120px;
-    }
-    #startPanel .typeBtn,
-    #startPanel .travelStyleBtn,
-    #startPanel .guideModeBtn {
-        min-height: 320px;
-        font-size: 90px;
-    }
-    #startPanel .guideChoiceDescription {
-        font-size: 55px;
-    }
-    #startPanel .wizardActions button,
-    #startPanel .wizardActions #startGuideBtn {
-        min-height: 280px;
-        font-size: 82px;
-    }
-    #startPanel .menuUtilityBottom .utilityTileBtn {
-        width: 360px;
-        min-width: 360px;
-        height: 300px;
-    }
-    #startPanel .utilityTileBtn .utilityIcon {
-        font-size: 120px;
-    }
-    #startPanel .utilityTileBtn .utilityLabel {
-        font-size: 55px;
-    }
-}
-
-
-/* 2026-12-13: 5倍拡大テストから約3倍へ調整 */
-#startPanel {
-    gap: 25px;
-    padding: 48px 28px max(30px, env(safe-area-inset-bottom));
-}
-#startPanel h1 {
-    font-size: 60px;
-    padding: 0 60px;
-}
-#startPanel .wizardStep {
-    gap: 29px;
-    padding: 29px 0;
-}
-#startPanel .wizardProgress {
-    font-size: 30px;
-}
-#startPanel .wizardStep > p:not(.guideChoiceDescription),
-#startPanel #travelPurposePrompt {
-    font-size: 90px;
-    margin-bottom: 19px;
-}
-#startPanel .typeBtn,
-#startPanel .travelStyleBtn,
-#startPanel .guideModeBtn {
-    min-height: 228px;
-    padding: 38px 22px;
-    gap: 24px;
-    border-radius: 29px;
-    font-size: 66px;
-}
-#startPanel .guideChoiceDescription {
-    font-size: 39px;
-    margin: 10px 0;
-}
-#startPanel #guideChoiceOptions {
-    gap: 29px;
-}
-#startPanel .wizardActions {
-    gap: 22px;
-    margin-top: 24px;
-}
-#startPanel .wizardActions button,
-#startPanel .wizardActions #startGuideBtn {
-    min-height: 204px;
-    padding: 34px 19px;
-    border-radius: 26px;
-    font-size: 60px;
-}
-#startPanel .menuUtilityTop {
-    top: 12px;
-    right: 72px;
-}
-#startPanel .menuUtilityTop .languageIconBtn {
-    width: 132px;
-    min-width: 132px;
-    height: 120px;
-    border-radius: 26px;
-    font-size: 60px;
-}
-#startPanel .menuUtilityTop .languageIconBtn .utilityLabel {
-    font-size: 30px;
-}
-#startPanel #languageSelect {
-    top: 138px;
-    right: 72px;
-    gap: 14px;
-    padding: 14px;
-}
-#startPanel #languageSelect .languageBtn {
-    min-width: 240px;
-    padding: 22px;
-    font-size: 48px;
-}
-#startPanel .repeatLastSettingsBtn {
-    padding: 19px;
-    font-size: 42px;
-}
-#startPanel .menuUtilityBottom {
-    gap: 48px;
-    padding-top: 29px;
-}
-#startPanel .menuUtilityBottom .utilityTileBtn {
-    width: 264px;
-    min-width: 264px;
-    height: 204px;
-    gap: 11px;
-    border-radius: 29px;
-    font-size: 39px;
-}
-#startPanel .utilityTileBtn .utilityIcon {
-    font-size: 87px;
-}
-#startPanel .utilityTileBtn .utilityLabel {
-    font-size: 39px;
-}
-@media (max-width: 700px) {
-    #startPanel {
-        gap: 22px;
-        padding: 38px 18px max(26px, env(safe-area-inset-bottom));
-    }
-    #startPanel h1 {
-        font-size: 48px;
-        padding: 0 54px;
-    }
-    #startPanel .wizardStep {
-        gap: 24px;
-    }
-    #startPanel .wizardStep > p:not(.guideChoiceDescription),
-    #startPanel #travelPurposePrompt {
-        font-size: 72px;
-    }
-    #startPanel .typeBtn,
-    #startPanel .travelStyleBtn,
-    #startPanel .guideModeBtn {
-        min-height: 192px;
-        font-size: 54px;
-    }
-    #startPanel .guideChoiceDescription {
-        font-size: 33px;
-    }
-    #startPanel .wizardActions button,
-    #startPanel .wizardActions #startGuideBtn {
-        min-height: 168px;
-        font-size: 49px;
-    }
-    #startPanel .menuUtilityBottom .utilityTileBtn {
-        width: 216px;
-        min-width: 216px;
-        height: 180px;
-    }
-    #startPanel .utilityTileBtn .utilityIcon {
-        font-size: 72px;
-    }
-    #startPanel .utilityTileBtn .utilityLabel {
-        font-size: 33px;
-    }
-}
-
-
-/* 2026-12-13: 約3倍設定から約2倍へ調整 */
-#startPanel {
-    gap: 17px;
-    padding: 32px 19px max(20px, env(safe-area-inset-bottom));
-}
-#startPanel h1 {
-    font-size: 40px;
-    padding: 0 40px;
-}
-#startPanel .wizardStep {
-    gap: 19px;
-    padding: 19px 0;
-}
-#startPanel .wizardProgress {
-    font-size: 20px;
-}
-#startPanel .wizardStep > p:not(.guideChoiceDescription),
-#startPanel #travelPurposePrompt {
-    font-size: 60px;
-    margin-bottom: 13px;
-}
-#startPanel .typeBtn,
-#startPanel .travelStyleBtn,
-#startPanel .guideModeBtn {
-    min-height: 152px;
-    padding: 25px 15px;
-    gap: 16px;
-    border-radius: 19px;
-    font-size: 44px;
-}
-#startPanel .guideChoiceDescription {
-    font-size: 26px;
-    margin: 7px 0;
-}
-#startPanel #guideChoiceOptions {
-    gap: 19px;
-}
-#startPanel .wizardActions {
-    gap: 15px;
-    margin-top: 16px;
-}
-#startPanel .wizardActions button,
-#startPanel .wizardActions #startGuideBtn {
-    min-height: 136px;
-    padding: 23px 13px;
-    border-radius: 17px;
-    font-size: 40px;
-}
-#startPanel .menuUtilityTop {
-    top: 8px;
-    right: 48px;
-}
-#startPanel .menuUtilityTop .languageIconBtn {
-    width: 88px;
-    min-width: 88px;
-    height: 80px;
-    border-radius: 17px;
-    font-size: 40px;
-}
-#startPanel .menuUtilityTop .languageIconBtn .utilityLabel {
-    font-size: 20px;
-}
-#startPanel #languageSelect {
-    top: 92px;
-    right: 48px;
-    gap: 9px;
-    padding: 9px;
-}
-#startPanel #languageSelect .languageBtn {
-    min-width: 160px;
-    padding: 15px;
-    font-size: 32px;
-}
-#startPanel .repeatLastSettingsBtn {
-    padding: 13px;
-    font-size: 28px;
-}
-#startPanel .menuUtilityBottom {
-    gap: 32px;
-    padding-top: 19px;
-}
-#startPanel .menuUtilityBottom .utilityTileBtn {
-    width: 176px;
-    min-width: 176px;
-    height: 136px;
-    gap: 7px;
-    border-radius: 19px;
-    font-size: 26px;
-}
-#startPanel .utilityTileBtn .utilityIcon {
-    font-size: 58px;
-}
-#startPanel .utilityTileBtn .utilityLabel {
-    font-size: 26px;
-}
-@media (max-width: 700px) {
-    #startPanel {
-        gap: 15px;
-        padding: 25px 12px max(17px, env(safe-area-inset-bottom));
-    }
-    #startPanel h1 {
-        font-size: 32px;
-        padding: 0 36px;
-    }
-    #startPanel .wizardStep {
-        gap: 16px;
-    }
-    #startPanel .wizardStep > p:not(.guideChoiceDescription),
-    #startPanel #travelPurposePrompt {
-        font-size: 48px;
-    }
-    #startPanel .typeBtn,
-    #startPanel .travelStyleBtn,
-    #startPanel .guideModeBtn {
-        min-height: 128px;
-        font-size: 36px;
-    }
-    #startPanel .guideChoiceDescription {
-        font-size: 22px;
-    }
-    #startPanel .wizardActions button,
-    #startPanel .wizardActions #startGuideBtn {
-        min-height: 112px;
-        font-size: 33px;
-    }
-    #startPanel .menuUtilityBottom .utilityTileBtn {
-        width: 144px;
-        min-width: 144px;
-        height: 120px;
-    }
-    #startPanel .utilityTileBtn .utilityIcon {
-        font-size: 48px;
-    }
-    #startPanel .utilityTileBtn .utilityLabel {
-        font-size: 22px;
-    }
-}
-
-
-/* 2026-12-13: 約2倍設定から約1.5倍へ調整 */
-#startPanel {
     gap: 13px;
     padding: 24px 14px max(15px, env(safe-area-inset-bottom));
 }
 #startPanel h1 {
     font-size: 30px;
+    line-height: 1.2;
     padding: 0 30px;
 }
 #startPanel .wizardStep {
+    flex: 0 0 auto;
     gap: 14px;
     padding: 14px 0;
 }
@@ -1861,25 +1427,32 @@ button{
 #startPanel .wizardStep > p:not(.guideChoiceDescription),
 #startPanel #travelPurposePrompt {
     font-size: 45px;
+    line-height: 1.3;
     margin-bottom: 10px;
 }
 #startPanel .typeBtn,
 #startPanel .travelStyleBtn,
 #startPanel .guideModeBtn {
+    max-width: 100%;
     min-height: 114px;
     padding: 19px 11px;
     gap: 12px;
     border-radius: 14px;
     font-size: 33px;
+    line-height: 1.25;
 }
 #startPanel .guideChoiceDescription {
+    max-width: 100%;
     font-size: 20px;
+    line-height: 1.4;
     margin: 5px 0;
 }
 #startPanel #guideChoiceOptions {
+    max-width: 100%;
     gap: 14px;
 }
 #startPanel .wizardActions {
+    max-width: 100%;
     gap: 11px;
     margin-top: 12px;
 }
@@ -1916,6 +1489,7 @@ button{
     font-size: 24px;
 }
 #startPanel .repeatLastSettingsBtn {
+    max-width: 100%;
     padding: 10px;
     font-size: 21px;
 }
@@ -1937,6 +1511,7 @@ button{
 #startPanel .utilityTileBtn .utilityLabel {
     font-size: 20px;
 }
+
 @media (max-width: 700px) {
     #startPanel {
         gap: 11px;

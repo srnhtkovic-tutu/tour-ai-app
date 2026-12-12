@@ -61,7 +61,9 @@
         <button class="typeBtn" data-type="癒し・リラックス">🌿 癒し・リラックス</button>
         <button class="typeBtn" data-type="歴史・文化探訪">🏯 歴史・文化探訪</button>
         <button class="typeBtn" data-type="自然体験・アクティビティ">🌳 自然体験・アクティビティ</button>
-        
+        <div class="wizardActions wizardActionsSingle" id="wizardActionsStep1">
+            <button id="toWizardStep2Btn" type="button" class="wizardNextBtn">次へ</button>
+        </div>
     </div>
 
     <div id="wizardStep2" class="wizardStep" style="display:none;">
@@ -70,7 +72,10 @@
         <button type="button" class="travelStyleBtn selected" data-travel-style="walk"><span class="wizardOptionIcon" aria-hidden="true">🚶</span><span>徒歩</span></button>
         <button type="button" class="travelStyleBtn" data-travel-style="bicycle"><span class="wizardOptionIcon" aria-hidden="true">🚴</span><span>自転車・ポタリング</span></button>
         <button type="button" class="travelStyleBtn" data-travel-style="drive"><span class="wizardOptionIcon" aria-hidden="true">🚗</span><span>車</span></button>
-        
+        <div class="wizardActions" id="wizardActionsStep2" style="display:flex;">
+            <button id="backToWizardStep1Btn" type="button" class="wizardBackBtn">戻る</button>
+            <button id="toWizardStep3Btn" type="button" class="wizardNextBtn">次へ</button>
+        </div>
     </div>
 
     <div id="wizardStep3" class="wizardStep" style="display:none;">
@@ -81,7 +86,10 @@
             <button type="button" class="guideModeBtn" data-guide-mode="explore"><span class="wizardOptionIcon" aria-hidden="true">🗺️</span><span>マップで寄り道先を探す</span></button>
         </div>
         <p id="guideChoiceDescription" class="guideChoiceDescription"></p>
-        
+        <div class="wizardActions" id="wizardActionsStep3" style="display:flex;">
+            <button id="backToWizardStep2Btn" type="button" class="wizardBackBtn">戻る</button>
+            <button id="startGuideBtn" type="button">▶ ガイド開始</button>
+        </div>
     </div>
 
     <button id="repeatLastSettingsBtn" type="button" class="repeatLastSettingsBtn" style="display:none;">前回の設定で始める</button>
@@ -89,17 +97,6 @@
         <div class="menuUtilityBottom" aria-label="その他の機能">
             <button id="openSpotMapBtn" class="menuIconBtn utilityTileBtn" type="button" aria-label="スポットマップ" title="スポットマップ"><span class="utilityIcon" aria-hidden="true">🗺️</span><span class="utilityLabel">マップ</span></button>
             <button id="openSavedSpotsBtn" class="menuIconBtn utilityTileBtn" type="button" aria-label="あとで行く" title="あとで行く"><span class="utilityIcon" aria-hidden="true">★</span><span class="utilityLabel">あとで行く</span></button>
-        </div>
-        <div class="wizardActions wizardActionsSingle" id="wizardActionsStep1">
-            <button id="toWizardStep2Btn" type="button" class="wizardNextBtn">次へ</button>
-        </div>
-        <div class="wizardActions" id="wizardActionsStep2" style="display:none;">
-            <button id="backToWizardStep1Btn" type="button" class="wizardBackBtn">戻る</button>
-            <button id="toWizardStep3Btn" type="button" class="wizardNextBtn">次へ</button>
-        </div>
-        <div class="wizardActions" id="wizardActionsStep3" style="display:none;">
-            <button id="backToWizardStep2Btn" type="button" class="wizardBackBtn">戻る</button>
-            <button id="startGuideBtn" type="button">▶ ガイド開始</button>
         </div>
     </div>
 

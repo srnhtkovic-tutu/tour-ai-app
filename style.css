@@ -1554,3 +1554,183 @@ button{
         font-size: 15.3px;
     }
 }
+
+
+/* ===========================
+   初期メニュー：中央配置と最下部操作列
+   2026-12-13
+=========================== */
+#startPanel {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 8px;
+    overflow-y: auto;
+    padding: 18px 14px max(12px, env(safe-area-inset-bottom));
+}
+#startPanel h1 {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 0 58px;
+    text-align: center;
+    font-size: 27px;
+    line-height: 1.2;
+}
+#startPanel .menuUtilityTop {
+    top: 12px;
+    left: 14px;
+    right: auto;
+}
+#startPanel #languageSelect {
+    top: 68px;
+    left: 14px;
+    right: auto;
+}
+#startPanel .wizardStep {
+    flex: 1 0 0;
+    min-height: 0;
+    width: 100%;
+    max-width: 620px;
+    align-self: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+#startPanel .wizardProgress {
+    margin: 0 0 2px;
+}
+#startPanel .wizardStep > p:not(.guideChoiceDescription),
+#startPanel #travelPurposePrompt {
+    margin: 0 0 8px;
+    font-size: 32.4px;
+    line-height: 1.3;
+}
+#startPanel .typeBtn,
+#startPanel .travelStyleBtn,
+#startPanel .guideModeBtn {
+    min-height: 76px;
+    padding: 12px 10px;
+}
+#startPanel #guideChoiceOptions {
+    gap: 10px;
+}
+#startPanel .menuBottomControls {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid #edf0eb;
+}
+#startPanel .menuUtilityBottom {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#startPanel .menuUtilityBottom .utilityTileBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 48px;
+    min-width: 48px;
+    height: 52px;
+    margin: 0;
+    padding: 2px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+#startPanel .utilityTileBtn .utilityIcon {
+    font-size: 22px;
+}
+#startPanel .utilityTileBtn .utilityLabel {
+    font-size: 10px;
+    line-height: 1;
+}
+#startPanel .menuBottomControls .wizardActions {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+}
+#startPanel .menuBottomControls .wizardActions button,
+#startPanel .menuBottomControls .wizardActions #startGuideBtn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 50px;
+    margin: 0;
+    padding: 8px 6px;
+    border-radius: 10px;
+    font-size: 17px;
+    line-height: 1.15;
+}
+#startPanel .menuBottomControls .wizardActions .wizardBackBtn {
+    flex: 0 1 38%;
+    max-width: 88px;
+}
+#startPanel .repeatLastSettingsBtn {
+    flex: 0 0 auto;
+    align-self: center;
+    margin: 0;
+}
+@media (max-width: 700px) {
+    #startPanel {
+        gap: 6px;
+        padding: 16px 10px max(10px, env(safe-area-inset-bottom));
+    }
+    #startPanel h1 {
+        font-size: 25px;
+        padding: 0 58px;
+    }
+    #startPanel .wizardStep {
+        gap: 10px;
+        padding: 4px 0;
+    }
+    #startPanel .wizardStep > p:not(.guideChoiceDescription),
+    #startPanel #travelPurposePrompt {
+        font-size: 32.4px;
+    }
+    #startPanel .typeBtn,
+    #startPanel .travelStyleBtn,
+    #startPanel .guideModeBtn {
+        min-height: 64px;
+        padding: 10px 8px;
+    }
+    #startPanel .menuUtilityBottom .utilityTileBtn {
+        width: 43px;
+        min-width: 43px;
+        height: 48px;
+    }
+    #startPanel .utilityTileBtn .utilityIcon {
+        font-size: 20px;
+    }
+    #startPanel .utilityTileBtn .utilityLabel {
+        font-size: 9px;
+    }
+    #startPanel .menuBottomControls .wizardActions button,
+    #startPanel .menuBottomControls .wizardActions #startGuideBtn {
+        min-height: 48px;
+        font-size: 16px;
+    }
+    #startPanel .menuBottomControls .wizardActions .wizardBackBtn {
+        flex-basis: 36%;
+    }
+}

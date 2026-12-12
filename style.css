@@ -1701,3 +1701,142 @@ button{
         font-size: 33px;
     }
 }
+
+
+/* 2026-12-13: 約3倍設定から約2倍へ調整 */
+#startPanel {
+    gap: 17px;
+    padding: 32px 19px max(20px, env(safe-area-inset-bottom));
+}
+#startPanel h1 {
+    font-size: 40px;
+    padding: 0 40px;
+}
+#startPanel .wizardStep {
+    gap: 19px;
+    padding: 19px 0;
+}
+#startPanel .wizardProgress {
+    font-size: 20px;
+}
+#startPanel .wizardStep > p:not(.guideChoiceDescription),
+#startPanel #travelPurposePrompt {
+    font-size: 60px;
+    margin-bottom: 13px;
+}
+#startPanel .typeBtn,
+#startPanel .travelStyleBtn,
+#startPanel .guideModeBtn {
+    min-height: 152px;
+    padding: 25px 15px;
+    gap: 16px;
+    border-radius: 19px;
+    font-size: 44px;
+}
+#startPanel .guideChoiceDescription {
+    font-size: 26px;
+    margin: 7px 0;
+}
+#startPanel #guideChoiceOptions {
+    gap: 19px;
+}
+#startPanel .wizardActions {
+    gap: 15px;
+    margin-top: 16px;
+}
+#startPanel .wizardActions button,
+#startPanel .wizardActions #startGuideBtn {
+    min-height: 136px;
+    padding: 23px 13px;
+    border-radius: 17px;
+    font-size: 40px;
+}
+#startPanel .menuUtilityTop {
+    top: 8px;
+    right: 48px;
+}
+#startPanel .menuUtilityTop .languageIconBtn {
+    width: 88px;
+    min-width: 88px;
+    height: 80px;
+    border-radius: 17px;
+    font-size: 40px;
+}
+#startPanel .menuUtilityTop .languageIconBtn .utilityLabel {
+    font-size: 20px;
+}
+#startPanel #languageSelect {
+    top: 92px;
+    right: 48px;
+    gap: 9px;
+    padding: 9px;
+}
+#startPanel #languageSelect .languageBtn {
+    min-width: 160px;
+    padding: 15px;
+    font-size: 32px;
+}
+#startPanel .repeatLastSettingsBtn {
+    padding: 13px;
+    font-size: 28px;
+}
+#startPanel .menuUtilityBottom {
+    gap: 32px;
+    padding-top: 19px;
+}
+#startPanel .menuUtilityBottom .utilityTileBtn {
+    width: 176px;
+    min-width: 176px;
+    height: 136px;
+    gap: 7px;
+    border-radius: 19px;
+    font-size: 26px;
+}
+#startPanel .utilityTileBtn .utilityIcon {
+    font-size: 58px;
+}
+#startPanel .utilityTileBtn .utilityLabel {
+    font-size: 26px;
+}
+@media (max-width: 700px) {
+    #startPanel {
+        gap: 15px;
+        padding: 25px 12px max(17px, env(safe-area-inset-bottom));
+    }
+    #startPanel h1 {
+        font-size: 32px;
+        padding: 0 36px;
+    }
+    #startPanel .wizardStep {
+        gap: 16px;
+    }
+    #startPanel .wizardStep > p:not(.guideChoiceDescription),
+    #startPanel #travelPurposePrompt {
+        font-size: 48px;
+    }
+    #startPanel .typeBtn,
+    #startPanel .travelStyleBtn,
+    #startPanel .guideModeBtn {
+        min-height: 128px;
+        font-size: 36px;
+    }
+    #startPanel .guideChoiceDescription {
+        font-size: 22px;
+    }
+    #startPanel .wizardActions button,
+    #startPanel .wizardActions #startGuideBtn {
+        min-height: 112px;
+        font-size: 33px;
+    }
+    #startPanel .menuUtilityBottom .utilityTileBtn {
+        width: 144px;
+        min-width: 144px;
+        height: 120px;
+    }
+    #startPanel .utilityTileBtn .utilityIcon {
+        font-size: 48px;
+    }
+    #startPanel .utilityTileBtn .utilityLabel {
+        font-size: 22px;
+    }
+}

@@ -1882,3 +1882,283 @@ button{
     left: 14px;
     right: auto;
 }
+
+
+/* ===========================
+   後続画面：スマートフォンでの表示密度を改善
+   2026-12-13
+   初期メニュー (#startPanel) のデザインには適用しない
+=========================== */
+
+/* ガイド画面 */
+#guidePanel {
+    padding: 14px;
+    border-radius: 14px;
+}
+
+#guideTitle {
+    margin: 0 0 10px;
+    font-size: 26px;
+    line-height: 1.35;
+}
+
+#guideMessage {
+    margin: 8px 0 14px;
+    font-size: 19px;
+    line-height: 1.65;
+}
+
+#spotImage {
+    max-height: 30vh;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+body > div:not(#startPanel) button {
+    padding: 14px 12px;
+    margin-top: 10px;
+    font-size: 18px;
+    line-height: 1.35;
+    border-radius: 12px;
+}
+
+/* ガイド内の操作ボタンは押しやすさを保ちつつ高さを抑える */
+#guidePanel > button,
+#spotInfo > button {
+    min-height: 52px;
+}
+
+/* チャット：入力欄が画面下部を占有しすぎないようにする */
+#chatHistory {
+    margin-top: 16px;
+    padding-bottom: 210px;
+}
+
+.userMessage,
+.aiMessage {
+    padding: 12px 14px;
+    margin: 9px 0;
+    font-size: 17px;
+    line-height: 1.6;
+    border-radius: 13px;
+}
+
+#chatInput {
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+
+#chatInput h3 {
+    margin: 0 0 5px;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.chatDescription {
+    margin: 4px 0 7px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+#question {
+    display: block;
+    min-height: 64px;
+    height: 64px;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+#chatInput #sendBtn {
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    font-size: 17px;
+}
+
+/* 周辺探索カード */
+#nearbyExploreScreen {
+    padding: 14px;
+}
+
+#nearbyExploreScreen h2,
+.featureScreen h2 {
+    font-size: 23px;
+    line-height: 1.35;
+}
+
+#nearbyExploreStatus {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.nearbySpotCard {
+    min-height: 0;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.nearbySpotImage {
+    max-height: 180px;
+    height: 180px;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+.nearbySpotCard h3 {
+    font-size: 21px;
+    line-height: 1.35;
+}
+
+.nearbySpotDistance {
+    font-size: 15px;
+    margin: 4px 0 8px;
+}
+
+.nearbySpotSummary {
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+.nearbySpotOpenBtn,
+.nearbySpotNavBtn {
+    padding: 12px 10px;
+    font-size: 16px;
+}
+
+/* マップ・保存スポット画面 */
+.featureScreen {
+    padding: 14px;
+}
+
+.featureScreen > p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#spotMap {
+    height: calc(100dvh - 230px);
+    min-height: 260px;
+}
+
+.savedSpotRow {
+    gap: 6px;
+    margin: 9px 0;
+    padding: 10px;
+}
+
+.savedSpotOpenBtn {
+    padding: 12px;
+    font-size: 17px;
+}
+
+.savedSpotRemoveBtn {
+    padding: 8px;
+    font-size: 14px;
+}
+
+/* 探索中・ナビゲーション復帰画面 */
+#searchPanel {
+    padding: 24px 16px;
+    margin: 12px;
+}
+
+#searchPanel h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+#searchMessage {
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+#searchIcon {
+    font-size: 54px;
+    margin-bottom: 12px;
+}
+
+#endExplorationBtn,
+.mapMenuBackBtn {
+    min-height: 50px;
+    margin: 14px auto 4px;
+    padding: 12px 14px;
+    font-size: 17px;
+}
+
+#resumeScreen {
+    padding: 20px;
+}
+
+#resumeScreen h2 {
+    font-size: 28px;
+    line-height: 1.35;
+}
+
+#resumeScreen p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+#resumeBtn {
+    min-height: 54px;
+    padding: 13px 14px;
+    font-size: 18px;
+}
+
+/* 小さなスマートフォンでは、さらに少しだけ詰める */
+@media (max-width: 700px) {
+    #guidePanel {
+        padding: 12px;
+    }
+
+    #guideTitle {
+        font-size: 24px;
+    }
+
+    #guideMessage {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    #spotImage {
+        max-height: 26vh;
+    }
+
+    #chatHistory {
+        padding-bottom: 200px;
+    }
+
+    .userMessage,
+    .aiMessage {
+        font-size: 16px;
+        padding: 11px 12px;
+    }
+
+    #chatInput h3 {
+        font-size: 19px;
+    }
+
+    .chatDescription {
+        font-size: 13px;
+    }
+
+    #question {
+        height: 60px;
+        min-height: 60px;
+    }
+
+    #chatInput #sendBtn {
+        min-height: 46px;
+        font-size: 16px;
+    }
+
+    .nearbySpotImage {
+        height: 160px;
+        max-height: 160px;
+    }
+
+    #spotMap {
+        height: calc(100dvh - 210px);
+        min-height: 240px;
+    }
+}

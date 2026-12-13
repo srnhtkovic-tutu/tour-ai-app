@@ -1508,7 +1508,7 @@ async function initialize() {
   if (document.getElementById("savedSpotsScreen").style.display === "block") {
     renderSavedSpots();
   }
-  if (document.getElementById("spotMapScreen").style.display === "block") {
+  if (document.getElementById("spotMapScreen").style.display === "flex") {
     showSpotMap();
   }
 
@@ -1893,7 +1893,7 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation, headingDegrees 
 function showSpotMap() {
     document.getElementById("startPanel").style.display = "none";
     document.getElementById("savedSpotsScreen").style.display = "none";
-    document.getElementById("spotMapScreen").style.display = "block";
+    document.getElementById("spotMapScreen").style.display = "flex";
     document.getElementById("spotMapStatus").textContent = "現在地を取得しています...";
 
     if (!navigator.geolocation) {
@@ -2149,7 +2149,7 @@ document
     document.getElementById("savedSpotsScreen").style.display = "none";
 
     if (navigationReturnScreen === "spotMapScreen") {
-        document.getElementById("spotMapScreen").style.display = "block";
+        document.getElementById("spotMapScreen").style.display = "flex";
         if (spotMap) setTimeout(() => spotMap.invalidateSize(), 100);
     } else if (navigationReturnScreen === "savedSpotsScreen") {
         document.getElementById("savedSpotsScreen").style.display = "block";

@@ -512,6 +512,19 @@ if (guideActive) {
 
   }
 
+  // 歩きながら案内では、現在地の案内開始距離内に
+  // 未案内スポットがないことを知らせる。探索自体は継続する。
+  if (guideMode === "moving") {
+    const searchMessage = document.getElementById("searchMessage");
+    if (!nearest || minDistance > triggerDistance) {
+      const radius = Math.round(triggerDistance).toLocaleString();
+      searchMessage.textContent =
+        `現在地から${radius}m以内に、未案内のおすすめスポットはありません。歩き続けると、新しいスポットが見つかることがあります。`;
+    } else {
+      searchMessage.textContent = "おすすめスポットを探しています";
+    }
+  }
+
   if (!nearest) return;
 
   // UI表示

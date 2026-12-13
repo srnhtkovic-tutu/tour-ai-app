@@ -80,6 +80,7 @@ let language = "ja";
 
 // 現在対象スポット
 let currentSpot = null;
+let latestGpsPosition = null;
 
 // 接近開始時間
 let enterTime = null;
@@ -409,6 +410,8 @@ function success(position) {
 
     }
 
+    latestGpsPosition = { lat, lng };
+    updateGuideDistance(lat, lng);
     processNearestSpot(lat, lng);
 
 }
@@ -507,6 +510,19 @@ if (guideActive) {
 
     }
 
+  }
+
+  // 歩きながら案内では、現在地の案内開始距離内に
+  // 未案内スポットがないことを知らせる。探索自体は継続する。
+  if (guideMode === "moving") {
+    const searchMessage = document.getElementById("searchMessage");
+    if (!nearest || minDistance > triggerDistance) {
+      const radius = Math.round(triggerDistance).toLocaleString();
+      searchMessage.textContent =
+        `現在地から${radius}m以内に、未案内のおすすめスポットはありません。歩き続けると、新しいスポットが見つかることがあります。`;
+    } else {
+      searchMessage.textContent = "おすすめスポットを探しています";
+    }
   }
 
   if (!nearest) return;
@@ -701,6 +717,27 @@ function getDistance(
 
 }
 
+// 案内中のスポットまでの直線距離をGPS更新ごとに表示する。
+function updateGuideDistance(currentLat, currentLng) {
+  const distanceElement = document.getElementById("guideDistance");
+  if (!distanceElement) return;
+
+  // 今回の距離表示は「歩きながら近くを案内」の画面だけに限定する。
+  if (guideMode !== "moving" || !guideActive || !currentSpot) {
+    distanceElement.style.display = "none";
+    return;
+  }
+
+  distanceElement.style.display = "block";
+  if (!Number.isFinite(currentLat) || !Number.isFinite(currentLng)) {
+    distanceElement.textContent = "現在地を取得しています...";
+    return;
+  }
+
+  const distance = getDistance(currentLat, currentLng, currentSpot.lat, currentSpot.lng);
+  distanceElement.textContent = "現在地から約" + Math.round(distance).toLocaleString() + "m（直線距離）";
+}
+
 
 // =========================
 // 度→ラジアン
@@ -800,6 +837,11 @@ function showGuidePanel(
   ).textContent =
     spot.name;
 
+  updateGuideDistance(
+    latestGpsPosition?.lat,
+    latestGpsPosition?.lng
+  );
+
   document.getElementById(
     "guideMessage"
   ).textContent =
@@ -888,6 +930,11 @@ function closeGuide(){
   guideActive = false;
   guidePaused = false;
   currentSpot = null;
+  const guideDistance = document.getElementById("guideDistance");
+  if (guideDistance) {
+    guideDistance.textContent = "";
+    guideDistance.style.display = "none";
+  }
   enterTime = null;
   spotInfoOpen = true;
 
@@ -896,7 +943,7 @@ function closeGuide(){
   document.getElementById("nearbyExploreScreen").style.display = "none";
 
   if (guideReturnScreen === "spotMapScreen") {
-    document.getElementById("spotMapScreen").style.display = "block";
+    document.getElementById("spotMapScreen").style.display = "flex";
     if (spotMap) setTimeout(() => spotMap.invalidateSize(), 100);
   } else if (guideReturnScreen === "savedSpotsScreen") {
     document.getElementById("savedSpotsScreen").style.display = "block";
@@ -1508,7 +1555,7 @@ async function initialize() {
   if (document.getElementById("savedSpotsScreen").style.display === "block") {
     renderSavedSpots();
   }
-  if (document.getElementById("spotMapScreen").style.display === "block") {
+  if (document.getElementById("spotMapScreen").style.display === "flex") {
     showSpotMap();
   }
 
@@ -1824,7 +1871,7 @@ function hasValidCoordinates(spot) {
         spot.lng >= -180 && spot.lng <= 180;
 }
 
-function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
+function renderSpotMap(centerLat, centerLng, hasCurrentLocation, headingDegrees = null) {
     const status = document.getElementById("spotMapStatus");
     if (!window.L) {
         status.textContent = "地図を読み込めませんでした。通信状態をご確認ください。";
@@ -1832,15 +1879,16 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
     }
 
     if (!spotMap) {
-        spotMap = L.map("spotMap");
+        spotMap = L.map("spotMap", { maxZoom: 20 });
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
+            maxNativeZoom: 19,
+            maxZoom: 20,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(spotMap);
         spotMapMarkers = L.layerGroup().addTo(spotMap);
     }
 
-    spotMap.setView([centerLat, centerLng], 14);
+    spotMap.setView([centerLat, centerLng], 16);
     spotMap.invalidateSize();
     spotMapMarkers.clearLayers();
 
@@ -1850,11 +1898,22 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
     }
 
     if (hasCurrentLocation) {
-        currentLocationMarker = L.circleMarker([centerLat, centerLng], {
-            radius: 9, color: "#ffffff", weight: 3,
-            fillColor: "#1976d2", fillOpacity: 1
+        const hasHeading = Number.isFinite(headingDegrees);
+        const rotation = hasHeading ? headingDegrees : 0;
+        const currentLocationIcon = L.divIcon({
+            className: "",
+            html: `<div class="current-location-marker${hasHeading ? "" : " heading-unknown"}" style="transform: rotate(${rotation}deg)"><span></span></div>`,
+            iconSize: [36, 40],
+            iconAnchor: [18, 20]
+        });
+        currentLocationMarker = L.marker([centerLat, centerLng], {
+            icon: currentLocationIcon,
+            zIndexOffset: 1000,
+            interactive: true
         }).addTo(spotMap);
-        currentLocationMarker.bindTooltip("現在地");
+        currentLocationMarker.bindTooltip(
+            hasHeading ? "現在地・進行方向" : "現在地（向きは未取得）"
+        );
     }
 
     const validSpots = spots.filter(hasValidCoordinates);
@@ -1881,7 +1940,7 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
 function showSpotMap() {
     document.getElementById("startPanel").style.display = "none";
     document.getElementById("savedSpotsScreen").style.display = "none";
-    document.getElementById("spotMapScreen").style.display = "block";
+    document.getElementById("spotMapScreen").style.display = "flex";
     document.getElementById("spotMapStatus").textContent = "現在地を取得しています...";
 
     if (!navigator.geolocation) {
@@ -1892,7 +1951,7 @@ function showSpotMap() {
     }
 
     navigator.geolocation.getCurrentPosition(
-        position => renderSpotMap(position.coords.latitude, position.coords.longitude, true),
+        position => renderSpotMap(position.coords.latitude, position.coords.longitude, true, position.coords.heading),
         error => {
             console.warn("現在地を取得できません:", error);
             const fallback = spots.find(hasValidCoordinates);
@@ -2009,6 +2068,14 @@ function renderNearbyExploreCard() {
 
     const total = nearbyExploreItems.length;
     if (!total) return;
+
+    const status = document.getElementById("nearbyExploreStatus");
+    const radius = TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    if (nearbyExploreIndex === total - 1) {
+        status.textContent = "この周辺で紹介できる候補は以上です（全" + total + "件）。別の場所を探す場合は「現在地で再検索」を押してください。";
+    } else {
+        status.textContent = "現在地から" + radius.toLocaleString() + "m以内のスポット " + total + "件です。候補は検索時点の位置を基準に表示しています。";
+    }
 
     const item = nearbyExploreItems[nearbyExploreIndex];
     const spot = item.spot;
@@ -2137,7 +2204,7 @@ document
     document.getElementById("savedSpotsScreen").style.display = "none";
 
     if (navigationReturnScreen === "spotMapScreen") {
-        document.getElementById("spotMapScreen").style.display = "block";
+        document.getElementById("spotMapScreen").style.display = "flex";
         if (spotMap) setTimeout(() => spotMap.invalidateSize(), 100);
     } else if (navigationReturnScreen === "savedSpotsScreen") {
         document.getElementById("savedSpotsScreen").style.display = "block";

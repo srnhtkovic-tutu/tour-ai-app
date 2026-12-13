@@ -2259,3 +2259,16 @@ body > div:not(#startPanel) button {
 .current-location-marker.heading-unknown {
     opacity: .92;
 }
+
+
+/* 歩きながらの案内：現在地からスポットまでの距離 */
+#guideDistance {
+    display: none;
+    margin: 8px 0 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #eef5ee;
+    color: #285b35;
+    font-size: 17px;
+    font-weight: 700;
+}

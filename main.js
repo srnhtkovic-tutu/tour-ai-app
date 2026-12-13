@@ -2056,6 +2056,14 @@ function renderNearbyExploreCard() {
     const total = nearbyExploreItems.length;
     if (!total) return;
 
+    const status = document.getElementById("nearbyExploreStatus");
+    const radius = TRAVEL_MODES[selectedTravelMode].triggerDistance;
+    if (nearbyExploreIndex === total - 1) {
+        status.textContent = "この周辺で紹介できる候補は以上です（全" + total + "件）。別の場所を探す場合は「現在地で再検索」を押してください。";
+    } else {
+        status.textContent = "現在地から" + radius.toLocaleString() + "m以内のスポット " + total + "件です。候補は検索時点の位置を基準に表示しています。";
+    }
+
     const item = nearbyExploreItems[nearbyExploreIndex];
     const spot = item.spot;
 

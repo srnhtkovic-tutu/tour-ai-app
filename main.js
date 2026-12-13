@@ -80,6 +80,7 @@ let language = "ja";
 
 // 現在対象スポット
 let currentSpot = null;
+let latestGpsPosition = null;
 
 // 接近開始時間
 let enterTime = null;
@@ -409,6 +410,8 @@ function success(position) {
 
     }
 
+    latestGpsPosition = { lat, lng };
+    updateGuideDistance(lat, lng);
     processNearestSpot(lat, lng);
 
 }
@@ -701,6 +704,27 @@ function getDistance(
 
 }
 
+// 案内中のスポットまでの直線距離をGPS更新ごとに表示する。
+function updateGuideDistance(currentLat, currentLng) {
+  const distanceElement = document.getElementById("guideDistance");
+  if (!distanceElement) return;
+
+  // 今回の距離表示は「歩きながら近くを案内」の画面だけに限定する。
+  if (guideMode !== "moving" || !guideActive || !currentSpot) {
+    distanceElement.style.display = "none";
+    return;
+  }
+
+  distanceElement.style.display = "block";
+  if (!Number.isFinite(currentLat) || !Number.isFinite(currentLng)) {
+    distanceElement.textContent = "現在地を取得しています...";
+    return;
+  }
+
+  const distance = getDistance(currentLat, currentLng, currentSpot.lat, currentSpot.lng);
+  distanceElement.textContent = "現在地から約" + Math.round(distance).toLocaleString() + "m（直線距離）";
+}
+
 
 // =========================
 // 度→ラジアン
@@ -800,6 +824,11 @@ function showGuidePanel(
   ).textContent =
     spot.name;
 
+  updateGuideDistance(
+    latestGpsPosition?.lat,
+    latestGpsPosition?.lng
+  );
+
   document.getElementById(
     "guideMessage"
   ).textContent =
@@ -888,6 +917,11 @@ function closeGuide(){
   guideActive = false;
   guidePaused = false;
   currentSpot = null;
+  const guideDistance = document.getElementById("guideDistance");
+  if (guideDistance) {
+    guideDistance.textContent = "";
+    guideDistance.style.display = "none";
+  }
   enterTime = null;
   spotInfoOpen = true;
 

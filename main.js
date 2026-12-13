@@ -896,7 +896,7 @@ function closeGuide(){
   document.getElementById("nearbyExploreScreen").style.display = "none";
 
   if (guideReturnScreen === "spotMapScreen") {
-    document.getElementById("spotMapScreen").style.display = "block";
+    document.getElementById("spotMapScreen").style.display = "flex";
     if (spotMap) setTimeout(() => spotMap.invalidateSize(), 100);
   } else if (guideReturnScreen === "savedSpotsScreen") {
     document.getElementById("savedSpotsScreen").style.display = "block";
@@ -1824,7 +1824,7 @@ function hasValidCoordinates(spot) {
         spot.lng >= -180 && spot.lng <= 180;
 }
 
-function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
+function renderSpotMap(centerLat, centerLng, hasCurrentLocation, headingDegrees = null) {
     const status = document.getElementById("spotMapStatus");
     if (!window.L) {
         status.textContent = "地図を読み込めませんでした。通信状態をご確認ください。";
@@ -1832,15 +1832,16 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
     }
 
     if (!spotMap) {
-        spotMap = L.map("spotMap");
+        spotMap = L.map("spotMap", { maxZoom: 20 });
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
+            maxNativeZoom: 19,
+            maxZoom: 20,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(spotMap);
         spotMapMarkers = L.layerGroup().addTo(spotMap);
     }
 
-    spotMap.setView([centerLat, centerLng], 14);
+    spotMap.setView([centerLat, centerLng], 16);
     spotMap.invalidateSize();
     spotMapMarkers.clearLayers();
 
@@ -1850,11 +1851,22 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation) {
     }
 
     if (hasCurrentLocation) {
-        currentLocationMarker = L.circleMarker([centerLat, centerLng], {
-            radius: 9, color: "#ffffff", weight: 3,
-            fillColor: "#1976d2", fillOpacity: 1
+        const hasHeading = Number.isFinite(headingDegrees);
+        const rotation = hasHeading ? headingDegrees : 0;
+        const currentLocationIcon = L.divIcon({
+            className: "",
+            html: `<div class="current-location-marker${hasHeading ? "" : " heading-unknown"}" style="transform: rotate(${rotation}deg)"><span></span></div>`,
+            iconSize: [36, 40],
+            iconAnchor: [18, 20]
+        });
+        currentLocationMarker = L.marker([centerLat, centerLng], {
+            icon: currentLocationIcon,
+            zIndexOffset: 1000,
+            interactive: true
         }).addTo(spotMap);
-        currentLocationMarker.bindTooltip("現在地");
+        currentLocationMarker.bindTooltip(
+            hasHeading ? "現在地・進行方向" : "現在地（向きは未取得）"
+        );
     }
 
     const validSpots = spots.filter(hasValidCoordinates);
@@ -1892,7 +1904,7 @@ function showSpotMap() {
     }
 
     navigator.geolocation.getCurrentPosition(
-        position => renderSpotMap(position.coords.latitude, position.coords.longitude, true),
+        position => renderSpotMap(position.coords.latitude, position.coords.longitude, true, position.coords.heading),
         error => {
             console.warn("現在地を取得できません:", error);
             const fallback = spots.find(hasValidCoordinates);

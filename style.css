@@ -2178,3 +2178,84 @@ body > div:not(#startPanel) button {
     font-weight: normal;
     vertical-align: baseline;
 }
+
+
+/* ===========================
+   スポットマップ改善：地図領域・現在地マーカー
+   2026-12-13
+=========================== */
+
+/* マップ画面は縦方向の固定レイアウトにし、地図が残り領域を使う */
+#spotMapScreen {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+
+#spotMapScreen h2 {
+    flex: 0 0 auto;
+    margin: 2px 0 5px;
+    font-size: 23px;
+}
+
+#spotMapScreen .mapMenuBackBtn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 4px auto;
+    padding: 9px 12px;
+}
+
+#spotMapScreen #spotMapStatus {
+    flex: 0 0 auto;
+    margin: 3px 0;
+    font-size: 14px;
+}
+
+#spotMapScreen #spotMap {
+    flex: 1 1 auto;
+    min-height: 200px;
+    height: auto;
+    width: 100%;
+    margin: 6px 0;
+}
+
+#spotMapScreen #refreshMapLocationBtn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 4px auto 0;
+    padding: 8px 12px;
+}
+
+/* 現在地はスポットのピンと異なる、大きな方向矢印で表示 */
+.current-location-marker {
+    position: relative;
+    width: 36px;
+    height: 40px;
+    transform-origin: 50% 50%;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55));
+    pointer-events: none;
+}
+
+.current-location-marker::before,
+.current-location-marker span {
+    content: "";
+    position: absolute;
+    display: block;
+    clip-path: polygon(50% 0%, 96% 88%, 50% 72%, 4% 88%);
+}
+
+.current-location-marker::before {
+    inset: 0;
+    background: #ffffff;
+}
+
+.current-location-marker span {
+    inset: 4px;
+    background: #1976d2;
+}
+
+.current-location-marker.heading-unknown {
+    opacity: .92;
+}

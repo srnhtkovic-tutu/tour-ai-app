@@ -87,36 +87,135 @@ body{
 }
 
 /* ===========================
-   移動スタイル選択
+   案内方式・周辺探索の移動スタイル
 =========================== */
 
-#travelModeSelect{
+#guideModeSelect,
+#exploreTravelModeSelect{
     width:100%;
     max-width:520px;
     text-align:center;
 }
 
-#travelModeSelect p{
+#guideModeSelect p,
+#exploreTravelModeSelect p{
     font-size:24px;
     margin:0 0 8px 0;
 }
 
-.modeBtn{
-    width:82%;
-    max-width:400px;
+.guideModeBtn,
+.exploreTravelModeBtn{
+    width:90%;
+    max-width:440px;
     padding:14px 18px;
     margin:8px auto 0;
     display:block;
-    font-size:24px;
+    font-size:22px;
     border:none;
     border-radius:14px;
     background:#eeeeee;
     color:#333;
 }
 
-.modeBtn.selected{
+.guideModeBtn.selected,
+.exploreTravelModeBtn.selected{
     background:#4caf50;
     color:white;
+}
+
+/* 周辺探索：横スワイプ式スポットカード */
+#nearbyExploreScreen{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    margin:12px 0;
+}
+
+#nearbyExploreStatus{
+    font-size:18px;
+    line-height:1.6;
+}
+
+.nearbySpotPager{
+    margin:14px 0 10px;
+    color:#2b5d34;
+    font-size:20px;
+    font-weight:bold;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+}
+
+.nearbySpotCard{
+    overflow:hidden;
+    background:#f8f8f6;
+    border:1px solid #deded8;
+    border-radius:16px;
+    padding:16px;
+    margin:12px 0;
+    min-height:220px;
+}
+
+.nearbySpotImage{
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:none;
+    aspect-ratio:auto;
+    object-fit:contain;
+    border-radius:12px;
+    margin:0 0 16px;
+}
+
+.nearbySpotCard h3{
+    margin:0 0 8px;
+    font-size:26px;
+    line-height:1.4;
+    color:#2b5d34;
+}
+
+.nearbySpotDistance{
+    font-size:18px;
+    font-weight:bold;
+    margin:4px 0 12px;
+}
+
+.nearbySpotSummary{
+    font-size:19px;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+
+.nearbySpotOpenBtn{
+    background:#e8f1e8;
+    color:#24552b;
+    font-size:20px;
+    padding:16px;
+}
+
+.nearbySpotNavigation{
+    display:flex;
+    gap:12px;
+    margin:14px 0 4px;
+}
+
+.nearbySpotNavBtn{
+    flex:1;
+    width:auto;
+    margin:0;
+    padding:15px 10px;
+    background:#edf2ec;
+    color:#24552b;
+    font-size:19px;
+    font-weight:bold;
+}
+
+.nearbySpotNavBtn:disabled{
+    opacity:.35;
+    cursor:default;
+}
+
+#nearbyExploreList{
+    touch-action:pan-y;
 }
 
 /* 旅の目的選択の見出し */
@@ -778,4 +877,1304 @@ button{
 }
 .spot-name-tooltip::before {
     border-top-color: #55734f;
+}
+
+
+/* ===========================
+   初期メニュー：3段階ガイダンス
+=========================== */
+.wizardStep {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.wizardStep > p:first-child {
+    width: 100%;
+    margin: 12px 0 10px;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.travelStyleBtn {
+    width: 90%;
+    max-width: 440px;
+    padding: 18px;
+    margin: 4px auto;
+    border: none;
+    border-radius: 14px;
+    background: #eeeeee;
+    color: #333;
+    font-size: 24px;
+}
+
+.travelStyleBtn.selected {
+    background: #4caf50;
+    color: white;
+}
+
+.wizardActions {
+    display: flex;
+    width: 100%;
+    max-width: 520px;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.wizardActions button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 18px 10px;
+    font-size: 22px;
+}
+
+.wizardNextBtn {
+    background: #2b5d34;
+    color: white;
+}
+
+.wizardBackBtn {
+    background: #eeeeee;
+    color: #333;
+}
+
+#guideChoiceOptions {
+    width: 100%;
+}
+
+.guideChoiceDescription {
+    max-width: 520px;
+    margin: 8px 0 14px;
+    font-size: 19px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.wizardActions #startGuideBtn {
+    width: auto;
+    max-width: none;
+    padding: 18px 10px;
+    font-size: 22px;
+}
+
+.repeatLastSettingsBtn {
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    border: 2px solid #2b5d34;
+    border-radius: 14px;
+    background: #f4f8f2;
+    color: #2b5d34;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+
+/* 初期メニュー：視線誘導と操作の優先順位 */
+#startPanel{gap:12px;padding:18px 20px max(22px,env(safe-area-inset-bottom));}
+#startPanel h1{width:100%;margin:4px 0 0;padding-right:44px;font-size:clamp(25px,6vw,34px);line-height:1.25;text-align:center;}
+.menuUtilityTop{position:absolute;top:14px;right:16px;display:flex;justify-content:flex-end;}
+.menuIconBtn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;margin:0;padding:0;border:1px solid #d9dfd6;border-radius:50%;background:#f5f7f3;color:#315b35;font-size:23px;line-height:1;}
+#languageSelect{display:flex;justify-content:center;gap:8px;width:auto;margin:0;padding:8px;border:1px solid #e1e5de;border-radius:12px;background:#fafbf9;}
+#languageSelect .languageBtn{width:auto;min-width:112px;margin:0;padding:9px 14px;font-size:16px;border-radius:9px;}
+.wizardStep{gap:9px;max-width:520px;}
+.wizardStep > p{margin:5px 0 12px;font-size:clamp(25px,6vw,31px);line-height:1.35;color:#263f29;}
+.wizardProgress{align-self:flex-start;margin:8px 0 0;color:#7b8578;font-size:12px;font-weight:700;letter-spacing:.12em;}
+.typeBtn,.travelStyleBtn,.guideModeBtn{width:100%;max-width:500px;margin:0;padding:15px 16px;border:1px solid #dfe4dc;border-radius:12px;background:#f4f6f2;color:#303a30;font-size:19px;line-height:1.3;text-align:center;}
+.typeBtn.selected,.travelStyleBtn.selected,.guideModeBtn.selected{border:2px solid #2b5d34;background:#e8f1e6;color:#214b28;font-weight:700;}
+.wizardActions{width:100%;max-width:500px;margin-top:12px;gap:10px;}
+.wizardActions button{min-height:54px;padding:13px 12px;border-radius:12px;font-size:19px;font-weight:700;}
+.wizardActionsSingle{justify-content:flex-end;}
+.wizardActionsSingle .wizardNextBtn{flex:1;}
+.wizardBackBtn{border:1px solid #d8ddd6;}
+.wizardNextBtn,.wizardActions #startGuideBtn{background:#2b5d34;color:#fff;}
+.guideChoiceDescription{max-width:480px;margin:2px 0 8px;color:#606a5e;font-size:16px;line-height:1.5;}
+.repeatLastSettingsBtn{width:auto;max-width:none;margin:4px 0 0;padding:8px 14px;border:0;background:transparent;color:#526b50;font-size:15px;font-weight:600;text-decoration:underline;}
+.menuUtilityBottom{display:flex;justify-content:center;gap:18px;width:100%;margin-top:4px;padding-top:10px;border-top:1px solid #edf0eb;}
+.menuUtilityBottom .menuIconBtn{width:42px;height:42px;min-width:42px;font-size:21px;}
+@media(max-width:700px){#startPanel{padding:16px 18px max(18px,env(safe-area-inset-bottom));gap:10px;}#startPanel h1{font-size:27px;}.wizardStep > p{font-size:26px;}.typeBtn,.travelStyleBtn,.guideModeBtn{padding:14px 12px;font-size:18px;}.wizardActions button{font-size:18px;}}
+
+
+/* 初期メニュー：説明を抑え、選択ボタンを主役に */
+.wizardStep{gap:12px;}
+.wizardStep > p{
+    margin:4px 0 8px;
+    font-size:clamp(22px,5.5vw,27px);
+    line-height:1.3;
+}
+.wizardProgress{
+    margin:4px 0 0;
+    font-size:10px;
+    letter-spacing:.1em;
+}
+.typeBtn,.travelStyleBtn,.guideModeBtn{
+    min-height:64px;
+    padding:18px 14px;
+    font-size:21px;
+    font-weight:600;
+    border-radius:14px;
+}
+.typeBtn.selected,.travelStyleBtn.selected,.guideModeBtn.selected{
+    border-width:3px;
+    font-weight:700;
+}
+#guideChoiceOptions{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.guideChoiceDescription{
+    margin:0;
+    font-size:13px;
+    line-height:1.35;
+    color:#697267;
+    text-align:center;
+}
+.wizardActions{
+    margin-top:14px;
+}
+.wizardActions button{
+    min-height:58px;
+    font-size:20px;
+    border-radius:13px;
+}
+.wizardActions #startGuideBtn{
+    flex:1;
+    min-height:62px;
+    font-size:21px;
+    font-weight:700;
+}
+.wizardActions .wizardBackBtn{
+    flex:0 0 34%;
+    max-width:150px;
+}
+@media(max-width:700px){
+    .wizardStep{gap:11px;}
+    .wizardStep > p{font-size:23px;}
+    .typeBtn,.travelStyleBtn,.guideModeBtn{
+        min-height:66px;
+        padding:17px 12px;
+        font-size:20px;
+    }
+    .guideChoiceDescription{font-size:12px;}
+    .wizardActions button{font-size:19px;}
+}
+
+
+/* 初期メニュー：画面全体を使い、質問と選択肢を大きく見せる */
+#startPanel{
+    min-height:100vh;
+    min-height:100dvh;
+    justify-content:space-between;
+    gap:clamp(12px,3vh,28px);
+    padding:clamp(18px,4vh,36px) clamp(16px,5vw,32px) max(22px,env(safe-area-inset-bottom));
+}
+#startPanel h1{
+    flex:0 0 auto;
+    margin:4px 0 0;
+    font-size:clamp(28px,6vw,36px);
+}
+.wizardStep{
+    flex:1 1 auto;
+    width:100%;
+    max-width:680px;
+    justify-content:center;
+    gap:clamp(14px,2.8vh,26px);
+    padding:clamp(8px,2vh,20px) 0;
+}
+.wizardProgress{
+    align-self:center;
+    margin:0 0 clamp(2px,1vh,10px);
+    font-size:12px;
+}
+.wizardStep > p,
+.wizardStep > p:first-child{
+    width:100%;
+    margin:0 0 clamp(8px,2vh,20px);
+    font-size:clamp(32px,8vw,46px);
+    font-weight:800;
+    line-height:1.35;
+    letter-spacing:.02em;
+    text-align:center;
+}
+#travelPurposePrompt{
+    max-width:680px;
+}
+.typeBtn,.travelStyleBtn,.guideModeBtn{
+    width:100%;
+    max-width:640px;
+    min-height:clamp(76px,10vh,94px);
+    margin:0;
+    padding:20px 16px;
+    border-radius:16px;
+    font-size:clamp(23px,6vw,29px);
+    line-height:1.3;
+    font-weight:700;
+}
+#guideChoiceOptions{
+    width:100%;
+    max-width:640px;
+    gap:clamp(12px,2vh,20px);
+}
+.guideChoiceDescription{
+    max-width:640px;
+    margin:0;
+    font-size:12px;
+    line-height:1.3;
+}
+.wizardActions{
+    width:100%;
+    max-width:640px;
+    gap:14px;
+    margin-top:clamp(8px,2vh,18px);
+}
+.wizardActions button,
+.wizardActions #startGuideBtn{
+    min-height:clamp(68px,9vh,82px);
+    padding:16px 14px;
+    border-radius:15px;
+    font-size:clamp(22px,5.5vw,27px);
+    font-weight:800;
+}
+.wizardActions .wizardBackBtn{
+    flex-basis:30%;
+    max-width:190px;
+}
+.repeatLastSettingsBtn{
+    margin:0;
+    padding:10px 14px;
+    font-size:14px;
+}
+.menuUtilityBottom{
+    flex:0 0 auto;
+    margin-top:0;
+    padding-top:12px;
+}
+@media(max-width:700px){
+    #startPanel{
+        gap:12px;
+        padding:clamp(14px,3vh,26px) 18px max(20px,env(safe-area-inset-bottom));
+    }
+    #startPanel h1{font-size:clamp(27px,7vw,34px);}
+    .wizardStep{gap:clamp(12px,2.2vh,20px);}
+    .wizardStep > p,
+    .wizardStep > p:first-child{
+        font-size:clamp(32px,8.5vw,40px);
+        line-height:1.3;
+    }
+    .typeBtn,.travelStyleBtn,.guideModeBtn{
+        min-height:clamp(74px,9vh,86px);
+        padding:18px 12px;
+        font-size:clamp(22px,6.2vw,26px);
+    }
+    .wizardActions button,
+    .wizardActions #startGuideBtn{
+        min-height:68px;
+        font-size:clamp(20px,5.6vw,24px);
+    }
+    .guideChoiceDescription{font-size:11px;}
+}
+
+
+/* 初期メニュー：STEP 1 の質問文を他の選択ステップと同じ優先度で大きく表示
+   #travelPurposePrompt に付いている既存の高詳細度ルールを明示的に上書きする */
+#startPanel #travelPurposePrompt {
+    font-size: clamp(34px, 9vw, 44px);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: .02em;
+    margin: 0 0 clamp(8px, 2vh, 20px);
+}
+@media (max-width: 700px) {
+    #startPanel #travelPurposePrompt {
+        font-size: clamp(34px, 9vw, 42px);
+    }
+}
+
+
+/* ===========================
+   2026-12-13 初期ガイダンスUI調整
+   質問・選択肢を主役にし、補助操作を明確化
+=========================== */
+
+/* 言語切替を右上の隠し設定ボタンから分離 */
+.menuUtilityTop {
+    top: 16px;
+    right: 76px;
+}
+.menuUtilityTop .languageIconBtn {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 54px;
+    min-width: 54px;
+    height: 48px;
+    border-radius: 13px;
+    font-size: 23px;
+}
+.menuUtilityTop .languageIconBtn .utilityLabel {
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 700;
+}
+#languageSelect {
+    position: absolute;
+    top: 70px;
+    right: 76px;
+    z-index: 10001;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12);
+}
+
+/* 質問と選択肢の視認性を上げる */
+#startPanel .wizardStep {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(14px, 2.4vh, 24px);
+    width: 100%;
+    max-width: 620px;
+    padding: clamp(12px, 2vh, 22px) 0;
+}
+#startPanel .wizardProgress {
+    align-self: center;
+    margin: 0 0 2px;
+    font-size: 12px;
+}
+#startPanel .wizardStep > p:not(.guideChoiceDescription) {
+    width: 100%;
+    margin: 0 0 clamp(8px, 1.5vh, 16px);
+    font-size: clamp(28px, 7.5vw, 34px);
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: .01em;
+    color: #263f29;
+}
+#startPanel .typeBtn,
+#startPanel .travelStyleBtn,
+#startPanel .guideModeBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 560px;
+    min-height: clamp(76px, 8vh, 88px);
+    padding: 18px 16px;
+    font-size: clamp(22px, 3.8vw, 26px);
+    line-height: 1.3;
+    font-weight: 700;
+    border-radius: 16px;
+}
+#startPanel .wizardOptionIcon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.55em;
+    font-size: 1.45em;
+    line-height: 1;
+}
+#startPanel .guideChoiceDescription {
+    max-width: 560px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #667064;
+    text-align: center;
+}
+#startPanel #guideChoiceOptions {
+    max-width: 560px;
+    gap: 14px;
+}
+
+/* 戻る・次へ・開始も押しやすい大きさに */
+#startPanel .wizardActions {
+    max-width: 560px;
+    gap: 12px;
+    margin-top: clamp(8px, 1.5vh, 16px);
+}
+#startPanel .wizardActions button,
+#startPanel .wizardActions #startGuideBtn {
+    min-height: 68px;
+    padding: 14px 12px;
+    font-size: clamp(20px, 3.5vw, 23px);
+    line-height: 1.25;
+    font-weight: 800;
+    border-radius: 14px;
+}
+#startPanel .wizardActions .wizardBackBtn {
+    flex: 0 0 30%;
+    max-width: 170px;
+}
+
+/* マップ・あとで行くは、アイコンと文字をセットで表示 */
+#startPanel .menuUtilityBottom {
+    align-items: center;
+    gap: 24px;
+    padding-top: 12px;
+}
+#startPanel .menuUtilityBottom .utilityTileBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 92px;
+    min-width: 92px;
+    height: 68px;
+    padding: 5px 8px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.15;
+}
+#startPanel .utilityTileBtn .utilityIcon {
+    font-size: 29px;
+    line-height: 1;
+}
+#startPanel .utilityTileBtn .utilityLabel {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+#startPanel .repeatLastSettingsBtn {
+    font-size: 14px;
+    padding: 8px 12px;
+}
+
+@media (max-width: 700px) {
+    .menuUtilityTop {
+        top: 12px;
+        right: 70px;
+    }
+    #languageSelect {
+        top: 66px;
+        right: 70px;
+    }
+    #startPanel {
+        gap: 10px;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+    #startPanel h1 {
+        padding-left: 64px;
+        padding-right: 64px;
+        font-size: clamp(25px, 7vw, 30px);
+    }
+    #startPanel .wizardStep {
+        gap: clamp(12px, 2vh, 18px);
+    }
+    #startPanel .wizardStep > p:not(.guideChoiceDescription) {
+        font-size: clamp(28px, 7.8vw, 32px);
+        line-height: 1.35;
+    }
+    #startPanel .typeBtn,
+    #startPanel .travelStyleBtn,
+    #startPanel .guideModeBtn {
+        min-height: 76px;
+        padding: 16px 10px;
+        gap: 10px;
+        font-size: clamp(21px, 6vw, 24px);
+    }
+    #startPanel .wizardOptionIcon {
+        font-size: 1.4em;
+    }
+    #startPanel .guideChoiceDescription {
+        font-size: 13px;
+    }
+    #startPanel .wizardActions button,
+    #startPanel .wizardActions #startGuideBtn {
+        min-height: 66px;
+        font-size: clamp(19px, 5.3vw, 22px);
+    }
+    #startPanel .menuUtilityBottom .utilityTileBtn {
+        width: 88px;
+        min-width: 88px;
+        height: 66px;
+    }
+}
+
+
+/* ===========================
+   初期ガイダンス画面：視認性調整（統合版）
+   5倍・3倍・2倍の試験用上書きを削除し、1.5倍設定を単一化
+   既存の機能・画面遷移には変更を加えない
+=========================== */
+
+#startPanel {
+    overflow-y: auto;
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 24px 14px max(15px, env(safe-area-inset-bottom));
+}
+#startPanel h1 {
+    font-size: 27px;
+    line-height: 1.2;
+    padding: 0 30px;
+}
+#startPanel .wizardStep {
+    flex: 0 0 auto;
+    gap: 14px;
+    padding: 14px 0;
+}
+#startPanel .wizardProgress {
+    font-size: 13.5px;
+}
+#startPanel .wizardStep > p:not(.guideChoiceDescription),
+#startPanel #travelPurposePrompt {
+    font-size: 40.5px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+}
+#startPanel .typeBtn,
+#startPanel .travelStyleBtn,
+#startPanel .guideModeBtn {
+    max-width: 100%;
+    min-height: 114px;
+    padding: 19px 11px;
+    gap: 12px;
+    border-radius: 14px;
+    font-size: 29.7px;
+    line-height: 1.25;
+}
+#startPanel .guideChoiceDescription {
+    max-width: 100%;
+    font-size: 18px;
+    line-height: 1.4;
+    margin: 5px 0;
+}
+#startPanel #guideChoiceOptions {
+    max-width: 100%;
+    gap: 14px;
+}
+#startPanel .wizardActions {
+    max-width: 100%;
+    gap: 11px;
+    margin-top: 12px;
+}
+#startPanel .wizardActions button,
+#startPanel .wizardActions #startGuideBtn {
+    min-height: 102px;
+    padding: 17px 10px;
+    border-radius: 13px;
+    font-size: 27px;
+}
+#startPanel .menuUtilityTop {
+    top: 6px;
+    right: 36px;
+}
+#startPanel .menuUtilityTop .languageIconBtn {
+    width: 66px;
+    min-width: 66px;
+    height: 60px;
+    border-radius: 13px;
+    font-size: 27px;
+}
+#startPanel .menuUtilityTop .languageIconBtn .utilityLabel {
+    font-size: 13.5px;
+}
+#startPanel #languageSelect {
+    top: 69px;
+    right: 36px;
+    gap: 7px;
+    padding: 7px;
+}
+#startPanel #languageSelect .languageBtn {
+    min-width: 120px;
+    padding: 11px;
+    font-size: 21.6px;
+}
+#startPanel .repeatLastSettingsBtn {
+    max-width: 100%;
+    padding: 10px;
+    font-size: 18.9px;
+}
+#startPanel .menuUtilityBottom {
+    gap: 24px;
+    padding-top: 14px;
+}
+#startPanel .menuUtilityBottom .utilityTileBtn {
+    width: 132px;
+    min-width: 132px;
+    height: 102px;
+    gap: 5px;
+    border-radius: 14px;
+    font-size: 18px;
+}
+#startPanel .utilityTileBtn .utilityIcon {
+    font-size: 39.6px;
+}
+#startPanel .utilityTileBtn .utilityLabel {
+    font-size: 18px;
+}
+
+@media (max-width: 700px) {
+    #startPanel {
+        gap: 11px;
+        padding: 19px 9px max(13px, env(safe-area-inset-bottom));
+    }
+    #startPanel h1 {
+        font-size: 21.6px;
+        padding: 0 27px;
+    }
+    #startPanel .wizardStep {
+        gap: 12px;
+    }
+    #startPanel .wizardStep > p:not(.guideChoiceDescription),
+    #startPanel #travelPurposePrompt {
+        font-size: 32.4px;
+    }
+    #startPanel .typeBtn,
+    #startPanel .travelStyleBtn,
+    #startPanel .guideModeBtn {
+        min-height: 96px;
+        font-size: 24.3px;
+    }
+    #startPanel .guideChoiceDescription {
+        font-size: 15.3px;
+    }
+    #startPanel .wizardActions button,
+    #startPanel .wizardActions #startGuideBtn {
+        min-height: 84px;
+        font-size: 22.5px;
+    }
+    #startPanel .menuUtilityBottom .utilityTileBtn {
+        width: 108px;
+        min-width: 108px;
+        height: 90px;
+    }
+    #startPanel .utilityTileBtn .utilityIcon {
+        font-size: 32.4px;
+    }
+    #startPanel .utilityTileBtn .utilityLabel {
+        font-size: 15.3px;
+    }
+}
+
+
+/* ===========================
+   初期メニュー：中央配置と最下部操作列
+   2026-12-13
+=========================== */
+#startPanel {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 8px;
+    overflow-y: auto;
+    padding: 18px 14px max(12px, env(safe-area-inset-bottom));
+}
+#startPanel h1 {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 0 58px;
+    text-align: center;
+    font-size: 27px;
+    line-height: 1.2;
+}
+#startPanel .menuUtilityTop {
+    top: 12px;
+    left: 14px;
+    right: auto;
+}
+#startPanel #languageSelect {
+    top: 68px;
+    left: 14px;
+    right: auto;
+}
+#startPanel .wizardStep {
+    flex: 1 0 0;
+    min-height: 0;
+    width: 100%;
+    max-width: 620px;
+    align-self: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+#startPanel .wizardProgress {
+    margin: 0 0 2px;
+}
+#startPanel .wizardStep > p:not(.guideChoiceDescription),
+#startPanel #travelPurposePrompt {
+    margin: 0 0 8px;
+    font-size: 32.4px;
+    line-height: 1.3;
+}
+#startPanel .typeBtn,
+#startPanel .travelStyleBtn,
+#startPanel .guideModeBtn {
+    min-height: 76px;
+    padding: 12px 10px;
+}
+#startPanel #guideChoiceOptions {
+    gap: 10px;
+}
+#startPanel .menuBottomControls {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid #edf0eb;
+}
+#startPanel .menuUtilityBottom {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#startPanel .menuUtilityBottom .utilityTileBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 48px;
+    min-width: 48px;
+    height: 52px;
+    margin: 0;
+    padding: 2px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+#startPanel .utilityTileBtn .utilityIcon {
+    font-size: 22px;
+}
+#startPanel .utilityTileBtn .utilityLabel {
+    font-size: 10px;
+    line-height: 1;
+}
+#startPanel .menuBottomControls .wizardActions {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+}
+#startPanel .menuBottomControls .wizardActions button,
+#startPanel .menuBottomControls .wizardActions #startGuideBtn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 50px;
+    margin: 0;
+    padding: 8px 6px;
+    border-radius: 10px;
+    font-size: 17px;
+    line-height: 1.15;
+}
+#startPanel .menuBottomControls .wizardActions .wizardBackBtn {
+    flex: 0 1 38%;
+    max-width: 88px;
+}
+#startPanel .repeatLastSettingsBtn {
+    flex: 0 0 auto;
+    align-self: center;
+    margin: 0;
+}
+@media (max-width: 700px) {
+    #startPanel {
+        gap: 6px;
+        padding: 16px 10px max(10px, env(safe-area-inset-bottom));
+    }
+    #startPanel h1 {
+        font-size: 25px;
+        padding: 0 58px;
+    }
+    #startPanel .wizardStep {
+        gap: 10px;
+        padding: 4px 0;
+    }
+    #startPanel .wizardStep > p:not(.guideChoiceDescription),
+    #startPanel #travelPurposePrompt {
+        font-size: 32.4px;
+    }
+    #startPanel .typeBtn,
+    #startPanel .travelStyleBtn,
+    #startPanel .guideModeBtn {
+        min-height: 64px;
+        padding: 10px 8px;
+    }
+    #startPanel .menuUtilityBottom .utilityTileBtn {
+        width: 43px;
+        min-width: 43px;
+        height: 48px;
+    }
+    #startPanel .utilityTileBtn .utilityIcon {
+        font-size: 20px;
+    }
+    #startPanel .utilityTileBtn .utilityLabel {
+        font-size: 9px;
+    }
+    #startPanel .menuBottomControls .wizardActions button,
+    #startPanel .menuBottomControls .wizardActions #startGuideBtn {
+        min-height: 48px;
+        font-size: 16px;
+    }
+    #startPanel .menuBottomControls .wizardActions .wizardBackBtn {
+        flex-basis: 36%;
+    }
+}
+
+
+/* 2026-12-13 修正：言語設定は右上、操作ボタンは選択肢直下 */
+#startPanel .menuUtilityTop {
+    top: 12px;
+    left: auto;
+    right: 14px;
+}
+#startPanel #languageSelect {
+    top: 68px;
+    left: auto;
+    right: 14px;
+}
+#startPanel .menuBottomControls {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #edf0eb;
+}
+#startPanel .menuBottomControls .menuUtilityBottom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#startPanel .wizardStep .wizardActions {
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 560px;
+    margin: 8px auto 0;
+    padding: 0;
+    gap: 10px;
+}
+#startPanel .wizardStep .wizardActions button,
+#startPanel .wizardStep .wizardActions #startGuideBtn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 58px;
+    min-height: 58px;
+    margin: 0;
+    padding: 8px 10px;
+    font-size: 19px;
+    border-radius: 12px;
+}
+#startPanel .wizardStep .wizardActions .wizardBackBtn {
+    flex: 0 0 34%;
+    max-width: 150px;
+}
+#startPanel .wizardStep .wizardActionsSingle .wizardNextBtn {
+    flex: 1 1 100%;
+}
+#startPanel .menuBottomControls .wizardActions {
+    display: none !important;
+}
+
+/* 選択肢ボタンの高さを明示指定し、従来の約2/3にする */
+#startPanel .wizardStep > .typeBtn,
+#startPanel .wizardStep > .travelStyleBtn,
+#startPanel #guideChoiceOptions .guideModeBtn {
+    box-sizing: border-box;
+    height: 64px;
+    min-height: 64px;
+    max-height: 64px;
+    padding: 8px 10px;
+    line-height: 1.2;
+}
+#startPanel #guideChoiceOptions .guideModeBtn {
+    width: 100%;
+}
+@media (max-width: 700px) {
+    #startPanel .wizardStep > .typeBtn,
+    #startPanel .wizardStep > .travelStyleBtn,
+    #startPanel #guideChoiceOptions .guideModeBtn {
+        height: 64px;
+        min-height: 64px;
+        max-height: 64px;
+        padding: 6px 8px;
+    }
+    #startPanel .wizardStep .wizardActions button,
+    #startPanel .wizardStep .wizardActions #startGuideBtn {
+        height: 54px;
+        min-height: 54px;
+        font-size: 17px;
+    }
+    #startPanel .menuBottomControls .menuUtilityBottom .utilityTileBtn {
+        width: 52px;
+        min-width: 52px;
+        height: 50px;
+    }
+}
+
+
+/* 2026-12-13 最終配置固定：STEP操作ボタンは選択肢の直後 */
+#startPanel .wizardStep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+#startPanel .wizardStep > .wizardActions {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    order: 99;
+    display: flex !important;
+    flex: 0 0 auto;
+    align-self: center;
+    width: 100%;
+    max-width: 560px;
+    margin: 10px auto 0 !important;
+    padding: 0;
+}
+#startPanel .wizardStep > .wizardActions button,
+#startPanel .wizardStep > .wizardActions #startGuideBtn {
+    position: static !important;
+    transform: none !important;
+}
+#startPanel .menuBottomControls {
+    position: static;
+    flex: 0 0 auto;
+    margin-top: auto !important;
+}
+#startPanel .menuBottomControls .wizardActions {
+    display: none !important;
+}
+
+
+/* 2026-12-13 微調整：言語設定を左上に配置 */
+#startPanel .menuUtilityTop {
+    top: 12px;
+    left: 14px;
+    right: auto;
+}
+#startPanel #languageSelect {
+    top: 68px;
+    left: 14px;
+    right: auto;
+}
+
+
+/* ===========================
+   後続画面：スマートフォンでの表示密度を改善
+   2026-12-13
+   初期メニュー (#startPanel) のデザインには適用しない
+=========================== */
+
+/* ガイド画面 */
+#guidePanel {
+    padding: 14px;
+    border-radius: 14px;
+}
+
+#guideTitle {
+    margin: 0 0 10px;
+    font-size: 26px;
+    line-height: 1.35;
+}
+
+#guideMessage {
+    margin: 8px 0 14px;
+    font-size: 19px;
+    line-height: 1.65;
+}
+
+#spotImage {
+    max-height: 30vh;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+body > div:not(#startPanel) button {
+    padding: 14px 12px;
+    margin-top: 10px;
+    font-size: 18px;
+    line-height: 1.35;
+    border-radius: 12px;
+}
+
+/* ガイド内の操作ボタンは押しやすさを保ちつつ高さを抑える */
+#guidePanel > button,
+#spotInfo > button {
+    min-height: 52px;
+}
+
+/* チャット：入力欄が画面下部を占有しすぎないようにする */
+#chatHistory {
+    margin-top: 16px;
+    padding-bottom: 210px;
+}
+
+.userMessage,
+.aiMessage {
+    padding: 12px 14px;
+    margin: 9px 0;
+    font-size: 17px;
+    line-height: 1.6;
+    border-radius: 13px;
+}
+
+#chatInput {
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+
+#chatInput h3 {
+    margin: 0 0 5px;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.chatDescription {
+    margin: 4px 0 7px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+#question {
+    display: block;
+    min-height: 64px;
+    height: 64px;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+#chatInput #sendBtn {
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    font-size: 17px;
+}
+
+/* 周辺探索カード */
+#nearbyExploreScreen {
+    padding: 14px;
+}
+
+#nearbyExploreScreen h2,
+.featureScreen h2 {
+    font-size: 23px;
+    line-height: 1.35;
+}
+
+#nearbyExploreStatus {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.nearbySpotCard {
+    min-height: 0;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.nearbySpotImage {
+    max-height: 180px;
+    height: 180px;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+.nearbySpotCard h3 {
+    font-size: 21px;
+    line-height: 1.35;
+}
+
+.nearbySpotDistance {
+    font-size: 15px;
+    margin: 4px 0 8px;
+}
+
+.nearbySpotSummary {
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+.nearbySpotOpenBtn,
+.nearbySpotNavBtn {
+    padding: 12px 10px;
+    font-size: 16px;
+}
+
+/* マップ・保存スポット画面 */
+.featureScreen {
+    padding: 14px;
+}
+
+.featureScreen > p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#spotMap {
+    height: calc(100dvh - 230px);
+    min-height: 260px;
+}
+
+.savedSpotRow {
+    gap: 6px;
+    margin: 9px 0;
+    padding: 10px;
+}
+
+.savedSpotOpenBtn {
+    padding: 12px;
+    font-size: 17px;
+}
+
+.savedSpotRemoveBtn {
+    padding: 8px;
+    font-size: 14px;
+}
+
+/* 探索中・ナビゲーション復帰画面 */
+#searchPanel {
+    padding: 24px 16px;
+    margin: 12px;
+}
+
+#searchPanel h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+#searchMessage {
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+#searchIcon {
+    font-size: 54px;
+    margin-bottom: 12px;
+}
+
+#endExplorationBtn,
+.mapMenuBackBtn {
+    min-height: 50px;
+    margin: 14px auto 4px;
+    padding: 12px 14px;
+    font-size: 17px;
+}
+
+#resumeScreen {
+    padding: 20px;
+}
+
+#resumeScreen h2 {
+    font-size: 28px;
+    line-height: 1.35;
+}
+
+#resumeScreen p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+#resumeBtn {
+    min-height: 54px;
+    padding: 13px 14px;
+    font-size: 18px;
+}
+
+/* 小さなスマートフォンでは、さらに少しだけ詰める */
+@media (max-width: 700px) {
+    #guidePanel {
+        padding: 12px;
+    }
+
+    #guideTitle {
+        font-size: 24px;
+    }
+
+    #guideMessage {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    #spotImage {
+        max-height: 26vh;
+    }
+
+    #chatHistory {
+        padding-bottom: 200px;
+    }
+
+    .userMessage,
+    .aiMessage {
+        font-size: 16px;
+        padding: 11px 12px;
+    }
+
+    #chatInput h3 {
+        font-size: 19px;
+    }
+
+    .chatDescription {
+        font-size: 13px;
+    }
+
+    #question {
+        height: 60px;
+        min-height: 60px;
+    }
+
+    #chatInput #sendBtn {
+        min-height: 46px;
+        font-size: 16px;
+    }
+
+    .nearbySpotImage {
+        height: 160px;
+        max-height: 160px;
+    }
+
+    #spotMap {
+        height: calc(100dvh - 210px);
+        min-height: 240px;
+    }
+}
+
+
+/* 2026-12-13：メイン画面タイトルを中央揃え、バージョン表記を小さく */
+#appTitle {
+    width: 100%;
+    text-align: center;
+    line-height: 1.25;
+}
+#appTitle .appTitleName {
+    font-size: 1em;
+}
+#appTitle .appTitleVersion {
+    font-size: 0.58em;
+    font-weight: normal;
+    vertical-align: baseline;
 }

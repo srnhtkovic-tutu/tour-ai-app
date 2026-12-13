@@ -1923,9 +1923,14 @@ function startSpotMapWatch() {
 
     spotMapWatchId = navigator.geolocation.watchPosition(
         position => {
+            if (document.getElementById("spotMapScreen").style.display !== "flex") return;
             const { latitude, longitude, heading } = position.coords;
             latestGpsPosition = { lat: latitude, lng: longitude };
-            updateSpotMapCurrentLocation(latitude, longitude, heading, true);
+            if (!spotMap) {
+                renderSpotMap(latitude, longitude, true, heading);
+            } else {
+                updateSpotMapCurrentLocation(latitude, longitude, heading, true);
+            }
         },
         watchError => {
             console.warn("マップ表示中の現在地追跡に失敗:", watchError);
@@ -2009,6 +2014,7 @@ function showSpotMap() {
 
     navigator.geolocation.getCurrentPosition(
         position => {
+            if (document.getElementById("spotMapScreen").style.display !== "flex") return;
             latestGpsPosition = {
                 lat: position.coords.latitude,
                 lng: position.coords.longitude
@@ -2027,6 +2033,7 @@ function showSpotMap() {
             if (fallback) renderSpotMap(fallback.lat, fallback.lng, false);
             else document.getElementById("spotMapStatus").textContent =
                 "現在地を取得できません。位置情報の利用を許可してください。";
+            startSpotMapWatch();
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
     );

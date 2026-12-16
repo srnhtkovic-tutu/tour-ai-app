@@ -1933,7 +1933,7 @@ function startSpotMapWatch() {
             if (!spotMap) {
                 renderSpotMap(latitude, longitude, true, heading);
             } else {
-                updateSpotMapCurrentLocation(latitude, longitude, heading, true);
+                updateSpotMapCurrentLocation(latitude, longitude, heading, spotMapFollowCurrentLocation);
             }
         },
         watchError => {
@@ -2038,7 +2038,7 @@ function returnSpotMapToCurrentLocation() {
             latestGpsPosition = { lat: latitude, lng: longitude };
             spotMapFollowCurrentLocation = true;
             spotMapProgrammaticViewChange = true;
-            spotMap.setView([latitude, longitude], Math.max(16, spotMap.getZoom()), { animate: true });
+            spotMap.setView([latitude, longitude], Math.max(16, spotMap.getZoom()), { animate: false });
             spotMapProgrammaticViewChange = false;
             updateSpotMapCurrentLocation(latitude, longitude, heading, false);
             if (spotMapWatchId === null) startSpotMapWatch();

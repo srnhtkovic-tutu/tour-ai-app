@@ -2038,7 +2038,7 @@ function returnSpotMapToCurrentLocation() {
             latestGpsPosition = { lat: latitude, lng: longitude };
             spotMapFollowCurrentLocation = true;
             spotMapProgrammaticViewChange = true;
-            spotMap.setView([latitude, longitude], Math.max(16, spotMap.getZoom()), { animate: false });
+            spotMap.setView([latitude, longitude], spotMap.getZoom(), { animate: false });
             spotMapProgrammaticViewChange = false;
             updateSpotMapCurrentLocation(latitude, longitude, heading, false);
             if (spotMapWatchId === null) startSpotMapWatch();

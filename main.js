@@ -108,6 +108,9 @@ let spotMap = null;
 let spotMapMarkers = null;
 let currentLocationMarker = null;
 let spotMapWatchId = null;
+let spotMapFollowCurrentLocation = true;
+let spotMapProgrammaticViewChange = false;
+let spotMapInteractionHandlersAttached = false;
 
 // 案内中フラグ
 let guideActive = false;
@@ -1884,7 +1887,7 @@ function createCurrentLocationIcon(headingDegrees = null) {
     });
 }
 
-function updateSpotMapCurrentLocation(lat, lng, headingDegrees = null, follow = true) {
+function updateSpotMapCurrentLocation(lat, lng, headingDegrees = null, follow = spotMapFollowCurrentLocation) {
     if (!spotMap || document.getElementById("spotMapScreen").style.display !== "flex") return;
 
     if (!currentLocationMarker) {
@@ -1906,8 +1909,9 @@ function updateSpotMapCurrentLocation(lat, lng, headingDegrees = null, follow = 
         spotMap.panTo([lat, lng], { animate: true, duration: 0.5 });
     }
 
-    document.getElementById("spotMapStatus").textContent =
-        `現在地を追跡中（スポット ${spots.filter(hasValidCoordinates).length}件）`;
+    document.getElementById("spotMapStatus").textContent = spotMapFollowCurrentLocation
+        ? `現在地を表示中（スポット ${spots.filter(hasValidCoordinates).length}件）`
+        : `地図を手動表示中（スポット ${spots.filter(hasValidCoordinates).length}件）`;
 }
 
 function stopSpotMapWatch() {
@@ -1929,7 +1933,7 @@ function startSpotMapWatch() {
             if (!spotMap) {
                 renderSpotMap(latitude, longitude, true, heading);
             } else {
-                updateSpotMapCurrentLocation(latitude, longitude, heading, true);
+                updateSpotMapCurrentLocation(latitude, longitude, heading, spotMapFollowCurrentLocation);
             }
         },
         watchError => {
@@ -1958,7 +1962,27 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation, headingDegrees 
         spotMapMarkers = L.layerGroup().addTo(spotMap);
     }
 
-    spotMap.setView([centerLat, centerLng], 16);
+    spotMapProgrammaticViewChange = true;
+    spotMap.setView([centerLat, centerLng], 16, { animate: false });
+    spotMapProgrammaticViewChange = false;
+    spotMapFollowCurrentLocation = true;
+
+    // ユーザーが地図を動かしたらGPS追従を解除する。
+    // 現在地マーカーの更新は続け、地図の中心だけを固定する。
+    if (!spotMapInteractionHandlersAttached) {
+        spotMap.on("dragstart", () => {
+            spotMapFollowCurrentLocation = false;
+            document.getElementById("spotMapStatus").textContent =
+                `地図を手動表示中（スポット ${spots.filter(hasValidCoordinates).length}件）`;
+        });
+        spotMap.on("zoomstart", () => {
+            if (spotMapProgrammaticViewChange) return;
+            spotMapFollowCurrentLocation = false;
+            document.getElementById("spotMapStatus").textContent =
+                `地図を手動表示中（スポット ${spots.filter(hasValidCoordinates).length}件）`;
+        });
+        spotMapInteractionHandlersAttached = true;
+    }
     spotMap.invalidateSize();
     spotMapMarkers.clearLayers();
 
@@ -1999,7 +2023,39 @@ function renderSpotMap(centerLat, centerLng, hasCurrentLocation, headingDegrees 
         : `現在地を取得できないため、スポットを中心に表示しています（${validSpots.length}件）`;
 }
 
+function returnSpotMapToCurrentLocation() {
+    if (!spotMap || !navigator.geolocation) {
+        document.getElementById("spotMapStatus").textContent =
+            "現在地を取得できません。位置情報の設定をご確認ください。";
+        return;
+    }
+
+    document.getElementById("spotMapStatus").textContent = "現在地を取得しています...";
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            if (document.getElementById("spotMapScreen").style.display !== "flex") return;
+            const { latitude, longitude, heading } = position.coords;
+            latestGpsPosition = { lat: latitude, lng: longitude };
+            spotMapFollowCurrentLocation = true;
+            spotMapProgrammaticViewChange = true;
+            spotMap.setView([latitude, longitude], spotMap.getZoom(), { animate: false });
+            spotMapProgrammaticViewChange = false;
+            updateSpotMapCurrentLocation(latitude, longitude, heading, false);
+            if (spotMapWatchId === null) startSpotMapWatch();
+            document.getElementById("spotMapStatus").textContent =
+                `現在地を表示中（スポット ${spots.filter(hasValidCoordinates).length}件）`;
+        },
+        locationError => {
+            console.warn("現在地への移動に失敗:", locationError);
+            document.getElementById("spotMapStatus").textContent =
+                "現在地を取得できません。位置情報の設定をご確認ください。";
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
 function showSpotMap() {
+    spotMapFollowCurrentLocation = true;
     document.getElementById("startPanel").style.display = "none";
     document.getElementById("savedSpotsScreen").style.display = "none";
     document.getElementById("spotMapScreen").style.display = "flex";
@@ -2249,7 +2305,7 @@ nearbyExploreList.addEventListener("touchend", event => {
 }, { passive: true });
 
 document.getElementById("openSpotMapBtn").addEventListener("click", showSpotMap);
-document.getElementById("refreshMapLocationBtn").addEventListener("click", showSpotMap);
+document.getElementById("refreshMapLocationBtn").addEventListener("click", returnSpotMapToCurrentLocation);
 document.getElementById("closeSpotMapBtn").addEventListener("click", () => {
     stopSpotMapWatch();
     document.getElementById("spotMapScreen").style.display = "none";

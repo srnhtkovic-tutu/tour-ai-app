@@ -155,6 +155,14 @@ body{
     min-height:220px;
 }
 
+.spotImageAttribution{
+    margin: -8px 0 14px;
+    color: #66716b;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
 .nearbySpotImageAttribution{
     margin:-8px 0 14px;
     color:#66716b;

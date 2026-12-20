@@ -171,6 +171,12 @@ body{
     overflow-wrap:anywhere;
 }
 
+.spotImageAttribution a,
+.nearbySpotImageAttribution a{
+    color:#28664b;
+    text-decoration:underline;
+}
+
 .nearbySpotImage{
     display:block;
     width:100%;

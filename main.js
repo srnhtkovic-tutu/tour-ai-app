@@ -34,6 +34,7 @@ return data.map(spot => ({
   lat: spot.lat == null ? NaN : Number(spot.lat),
   lng: spot.lng == null ? NaN : Number(spot.lng),
   imageUrl: spot.image_url,
+  imageMetadata: spot.image_metadata || null,
   guideData: spot.guide_data,
 
   catchCopy: spot.guide_data.catchCopy,
@@ -2230,6 +2231,13 @@ function renderNearbyExploreCard() {
         image.loading = "lazy";
         image.onerror = () => image.remove();
         card.appendChild(image);
+        const credit = spot.imageMetadata?.attribution || spot.imageMetadata?.credit || "";
+        if (credit && credit !== "表示不要") {
+            const attribution = document.createElement("p");
+            attribution.className = "nearbySpotImageAttribution";
+            attribution.textContent = credit;
+            card.appendChild(attribution);
+        }
     }
 
     const title = document.createElement("h3");

@@ -837,6 +837,11 @@ function showGuidePanel(
   ).src =
     spot.imageUrl;
 
+  const imageCredit = document.getElementById("spotImageAttribution");
+  const creditText = spot.imageMetadata?.attribution || spot.imageMetadata?.credit || "";
+  imageCredit.textContent = creditText && creditText !== "表示不要" ? creditText : "";
+  imageCredit.hidden = !imageCredit.textContent;
+
   document.getElementById(
     "guideTitle"
   ).textContent =

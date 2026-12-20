@@ -34,6 +34,7 @@ return data.map(spot => ({
   lat: spot.lat == null ? NaN : Number(spot.lat),
   lng: spot.lng == null ? NaN : Number(spot.lng),
   imageUrl: spot.image_url,
+  imageMetadata: spot.image_metadata || null,
   guideData: spot.guide_data,
 
   catchCopy: spot.guide_data.catchCopy,
@@ -835,6 +836,27 @@ function showGuidePanel(
     "spotImage"
   ).src =
     spot.imageUrl;
+
+  const imageCredit = document.getElementById("spotImageAttribution");
+  imageCredit.replaceChildren();
+  const creditText = spot.imageMetadata?.attribution || spot.imageMetadata?.credit || "";
+  if (creditText && creditText !== "表示不要") {
+    imageCredit.append(document.createTextNode(creditText));
+    const addCreditLink = (label, url) => {
+      if (!url || !/^https:\/\//i.test(url)) return;
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = label;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      imageCredit.append(document.createTextNode(" · "), link);
+    };
+    addCreditLink("出典", spot.imageMetadata?.source_page_url);
+    addCreditLink("ライセンス", spot.imageMetadata?.license_url);
+    imageCredit.hidden = false;
+  } else {
+    imageCredit.hidden = true;
+  }
 
   document.getElementById(
     "guideTitle"
@@ -2230,6 +2252,24 @@ function renderNearbyExploreCard() {
         image.loading = "lazy";
         image.onerror = () => image.remove();
         card.appendChild(image);
+        const credit = spot.imageMetadata?.attribution || spot.imageMetadata?.credit || "";
+        if (credit && credit !== "表示不要") {
+            const attribution = document.createElement("p");
+            attribution.className = "nearbySpotImageAttribution";
+            attribution.textContent = credit;
+            const addCreditLink = (label, url) => {
+                if (!url || !/^https:\/\//i.test(url)) return;
+                const link = document.createElement("a");
+                link.href = url;
+                link.textContent = label;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                attribution.append(document.createTextNode(" · "), link);
+            };
+            addCreditLink("出典", spot.imageMetadata?.source_page_url);
+            addCreditLink("ライセンス", spot.imageMetadata?.license_url);
+            card.appendChild(attribution);
+        }
     }
 
     const title = document.createElement("h3");

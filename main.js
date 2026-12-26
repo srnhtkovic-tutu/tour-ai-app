@@ -39,7 +39,6 @@ return data.map(spot => ({
 
   catchCopy: spot.guide_data.catchCopy,
   topReason: spot.guide_data.topReason,
-  ownerExperience: spot.guide_data.ownerExperience,
   highlightPoints: spot.guide_data.highlightPoints
 
 }));
@@ -1017,9 +1016,6 @@ spot:{
 
     highlightPoints:
         spot.highlightPoints,
-
-    ownerExperience:
-        spot.ownerExperience,
 
     recommendFood:
         spot.recommendFood,

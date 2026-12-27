@@ -2301,12 +2301,14 @@ function renderNearbyExploreCards() {
 
     // スクロール中も、中央に最も近いカードの番号を表示する。
     carousel.addEventListener("scroll", () => {
-        const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+        const carouselRect = carousel.getBoundingClientRect();
+        const viewportCenter = carouselRect.left + carousel.clientWidth / 2;
         let closestIndex = 0;
         let closestDistance = Infinity;
 
         Array.from(carousel.children).forEach((card, index) => {
-            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+            const cardRect = card.getBoundingClientRect();
+            const cardCenter = cardRect.left + cardRect.width / 2;
             const distance = Math.abs(cardCenter - viewportCenter);
             if (distance < closestDistance) {
                 closestDistance = distance;

@@ -2213,7 +2213,7 @@ function renderNearbyExploration(currentLat, currentLng) {
 
     nearbyExploreIndex = 0;
     status.textContent = nearbyExploreItems.length
-        ? "現在地から" + radius.toLocaleString() + "m以内のスポット " + nearbyExploreItems.length + "件です。近い順に並んでいます。横にスワイプして選べます。"
+        ? "現在地から" + radius.toLocaleString() + "m以内のスポット " + nearbyExploreItems.length + "件です。検索時点の現在地を基準に近い順で並んでいます。横にスワイプして選べます。"
         : "現在地から" + radius.toLocaleString() + "m以内に案内できるスポットはありません。";
 
     renderNearbyExploreCards();

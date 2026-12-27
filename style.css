@@ -1999,7 +1999,15 @@ body > div:not(#startPanel) button {
 
 /* 周辺探索カード */
 #nearbyExploreScreen {
-    padding: 14px;
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: max(14px, env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
 }
 
 #nearbyExploreScreen h2,
@@ -2293,4 +2301,84 @@ body > div:not(#startPanel) button {
     color: #285b35;
     font-size: 17px;
     font-weight: 700;
+}
+
+/* ドライブ・ポタリング共通：カード自体が横に流れるカルーセル */
+#nearbyExploreList {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: pan-x pan-y;
+}
+
+.nearbySpotPager {
+    flex: 0 0 auto;
+}
+
+.nearbySpotCarousel {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 4px 8px 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 8px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.nearbySpotCarousel::-webkit-scrollbar {
+    display: none;
+}
+
+.nearbySpotCarousel .nearbySpotCard {
+    flex: 0 0 min(86%, 440px);
+    width: min(86%, 440px);
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+
+
+
+/* 周辺探索画面の操作ボタンは常に画面下部に固定 */
+#nearbyExploreActions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 0 0;
+    background: #f3f2ed;
+}
+
+#nearbyExploreActions button {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 7px 10px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+.nearbySpotCarousel .nearbySpotCard {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
 }

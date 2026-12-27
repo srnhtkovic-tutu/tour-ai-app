@@ -2300,7 +2300,7 @@ body > div:not(#startPanel) button {
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    touch-action: pan-y;
+    touch-action: pan-x pan-y;
 }
 
 .nearbySpotCarousel {

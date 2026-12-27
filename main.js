@@ -975,7 +975,7 @@ function closeGuide(){
     document.getElementById("savedSpotsScreen").style.display = "block";
     renderSavedSpots();
   } else if (guideReturnScreen === "nearbyExploreScreen") {
-    document.getElementById("nearbyExploreScreen").style.display = "block";
+    document.getElementById("nearbyExploreScreen").style.display = "flex";
   } else if (guideReturnScreen === "startPanel") {
     document.getElementById("startPanel").style.display = "flex";
   } else {
@@ -2158,7 +2158,7 @@ async function startNearbyExploration() {
     document.getElementById("resumeScreen").style.display = "none";
     document.getElementById("spotMapScreen").style.display = "none";
     document.getElementById("savedSpotsScreen").style.display = "none";
-    document.getElementById("nearbyExploreScreen").style.display = "block";
+    document.getElementById("nearbyExploreScreen").style.display = "flex";
     const nearbyTitle = document.querySelector("#nearbyExploreScreen h2");
     nearbyTitle.textContent = selectedTravelMode === "drive"
         ? "🚗 ドライブの寄り道先"

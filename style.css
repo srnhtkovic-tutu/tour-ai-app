@@ -2360,16 +2360,21 @@ body > div:not(#startPanel) button {
     display: flex;
     flex: 0 0 auto;
     flex-direction: column;
-    gap: 9px;
-    padding: 12px 0 2px;
+    gap: 5px;
+    padding: 7px 0 0;
     background: #f3f2ed;
 }
 
 #nearbyExploreActions button {
     width: 100%;
-    min-height: 48px;
+    height: 40px;
+    min-height: 40px;
     margin: 0;
+    padding: 7px 10px;
     flex: 0 0 auto;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.2;
 }
 
 .nearbySpotCarousel .nearbySpotCard {

@@ -2294,3 +2294,44 @@ body > div:not(#startPanel) button {
     font-size: 17px;
     font-weight: 700;
 }
+
+/* ドライブ・ポタリング共通：カード自体が横に流れるカルーセル */
+#nearbyExploreList {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.nearbySpotCarousel {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 4px 8px 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 8px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.nearbySpotCarousel::-webkit-scrollbar {
+    display: none;
+}
+
+.nearbySpotCarousel .nearbySpotCard {
+    flex: 0 0 min(86%, 440px);
+    width: min(86%, 440px);
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+

@@ -2638,7 +2638,7 @@ if (sources.length) {
     const sourceList = document.createElement("ul");
     sources.forEach(source => {
         if (!source || typeof source.uri !== "string" ||
-            !/^https?:\\/\\//i.test(source.uri)) return;
+            !(source.uri.startsWith("https://") || source.uri.startsWith("http://"))) return;
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = source.uri;

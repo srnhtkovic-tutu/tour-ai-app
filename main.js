@@ -1725,7 +1725,7 @@ async function sendQuestion(){
 
   const response = await fetch(
 
-    "https://fugibstqzkmzplqrpovn.supabase.co/functions/v1/chat-ai",
+    "https://fugibstqzkmzplqrpovn.supabase.co/functions/v1/chat-ai-search-preview-20261228",
 
     {
 

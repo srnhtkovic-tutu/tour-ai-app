@@ -2382,3 +2382,30 @@ body > div:not(#startPanel) button {
     overflow-y: auto;
     overscroll-behavior-y: contain;
 }
+
+
+/* AIコンシェルジュ：検索出典の表示 */
+.aiSources {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #e0e5df;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.aiSources ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+.aiSources a {
+    color: #2464a4;
+    overflow-wrap: anywhere;
+}
+.googleSearchSuggestions {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.googleSearchSuggestions a {
+    color: inherit;
+}

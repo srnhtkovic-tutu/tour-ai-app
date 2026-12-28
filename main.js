@@ -36,6 +36,7 @@ return data.map(spot => ({
   imageUrl: spot.image_url,
   imageMetadata: spot.image_metadata || null,
   guideData: spot.guide_data,
+  officialUrl: spot.guide_data?.officialUrl || "",
 
   catchCopy: spot.guide_data.catchCopy,
   topReason: spot.guide_data.topReason,
@@ -1724,7 +1725,7 @@ async function sendQuestion(){
 
   const response = await fetch(
 
-    "https://fugibstqzkmzplqrpovn.supabase.co/functions/v1/chat-ai",
+    "https://fugibstqzkmzplqrpovn.supabase.co/functions/v1/chat-ai-search-preview-20261228",
 
     {
 
@@ -1760,7 +1761,7 @@ async function sendQuestion(){
 
   const data = await response.json();
 
-  return data.answer;
+  return data;
 
 }
 
@@ -2593,8 +2594,9 @@ async function(){
 
     spotInfoOpen=false;
 
-    const answer =
+    const chatResult =
         await sendQuestion(question);
+    const answer = chatResult.answer || "回答を生成できませんでした。";
 
     chatHistory.push({
 
@@ -2615,21 +2617,52 @@ async function(){
 const historyDiv =
     document.getElementById("chatHistory");
 
-historyDiv.innerHTML += `
+const userMessage = document.createElement("div");
+userMessage.className = "userMessage";
+userMessage.textContent = "👤 " + question;
+historyDiv.appendChild(userMessage);
 
-<div class="userMessage">
+const aiMessage = document.createElement("div");
+aiMessage.className = "aiMessage";
+const answerText = document.createElement("div");
+answerText.textContent = "🤖 " + answer;
+aiMessage.appendChild(answerText);
 
-👤 ${question}
+const sources = Array.isArray(chatResult.sources) ? chatResult.sources : [];
+if (sources.length) {
+    const sourceBox = document.createElement("div");
+    sourceBox.className = "aiSources";
+    const sourceTitle = document.createElement("strong");
+    sourceTitle.textContent = "参考にした情報";
+    sourceBox.appendChild(sourceTitle);
+    const sourceList = document.createElement("ul");
+    sources.forEach(source => {
+        if (!source || typeof source.uri !== "string" ||
+            !(source.uri.startsWith("https://") || source.uri.startsWith("http://"))) return;
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = source.uri;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = source.title || source.uri;
+        item.appendChild(link);
+        sourceList.appendChild(item);
+    });
+    if (sourceList.children.length) {
+        sourceBox.appendChild(sourceList);
+        aiMessage.appendChild(sourceBox);
+    }
+}
 
-</div>
+if (typeof chatResult.searchEntryPointHtml === "string" &&
+    chatResult.searchEntryPointHtml.trim()) {
+    const searchSuggestions = document.createElement("div");
+    searchSuggestions.className = "googleSearchSuggestions";
+    searchSuggestions.innerHTML = chatResult.searchEntryPointHtml;
+    aiMessage.appendChild(searchSuggestions);
+}
 
-<div class="aiMessage">
-
-🤖 ${answer}
-
-</div>
-
-`;
+historyDiv.appendChild(aiMessage);
 
 const history =
     document.getElementById("chatHistory");
